@@ -45,3 +45,12 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+## CyberTech URL and hyperlink rules
+
+- Generate application hyperlinks and form actions with Laravel `route()`, `url()`, or relative URLs. Do not hardcode `localhost`, `127.0.0.1`, Codespaces hostnames, or development ports in application views/controllers.
+- Keep request-aware public URL handling enabled in `ConfigureRequestUrl` for local and Codespaces origins.
+- Do not generate redirect URLs with explicit default ports such as `:443` or `:80`.
+- Environment-specific `APP_URL` values are deployment configuration. Verify `/`, `/login`, `/register`, assets, and POST actions after URL/proxy changes.
+- Do not expose phpMyAdmin publicly unless explicitly requested and intentional.
+- These URL rules apply permanently to future repository changes.

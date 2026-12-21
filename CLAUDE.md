@@ -163,3 +163,12 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+# CyberTech URL and hyperlink rules
+
+- Generate application links and form actions with Laravel `route()`, `url()`, or relative URLs. Never hardcode `localhost`, `127.0.0.1`, Codespaces hostnames, or development ports in application views/controllers.
+- Keep `ConfigureRequestUrl` enabled for request-aware URL generation in local and Codespaces environments.
+- Never generate redirect URLs containing explicit default ports (`:443` or `:80`).
+- Treat `APP_URL` as environment configuration, and verify `/`, `/login`, `/register`, assets, and POST actions after URL/proxy changes.
+- Do not expose phpMyAdmin publicly unless explicitly requested and intentional.
+- These rules apply permanently to future repository changes.

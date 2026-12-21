@@ -7,6 +7,7 @@ return [
         'ar' => 'العربية',
     ],
     'return_routes' => [
+        'home',
         'login',
         'register',
         'customer.dashboard',

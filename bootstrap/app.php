@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ConfigureRequestUrl;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -18,11 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
         ]);
         $middleware->web(append: [
+            ConfigureRequestUrl::class,
             SetLocale::class,
         ]);
         $middleware->trustProxies(
             at: '*',
-            headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PORT,
+            headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_HOST,
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
