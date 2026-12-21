@@ -79,7 +79,6 @@
                     </div>
                     <div class="ms-auto flex items-center gap-2 sm:gap-4">
                         <x-language-switcher />
-                        <span class="hidden rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-500 sm:inline-flex">{{ __('ডেমো ড্যাশবোর্ড') }}</span>
                         <span class="hidden text-end sm:block">
                             <span class="block text-sm font-bold text-slate-800">{{ auth()->user()->name }}</span>
                             <span class="block text-xs text-slate-400">{{ $isAdmin ? __('সুপার অ্যাডমিন') : __('কাস্টমার অ্যাকাউন্ট') }}</span>

@@ -23,17 +23,10 @@
                 ['name' => 'Nova Pixel 5G', 'category' => 'Smartphone', 'price' => '৳৬৮,৫০০', 'old' => '', 'badge' => 'নতুন', 'image' => 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=85'],
                 ['name' => 'Pulse Wireless ANC', 'category' => 'Audio', 'price' => '৳১২,৯০০', 'old' => '৳১৫,৫০০', 'badge' => 'বেস্টসেলার', 'image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85'],
                 ['name' => 'Vector Gaming Mouse', 'category' => 'Accessories', 'price' => '৳৪,৮৫০', 'old' => '', 'badge' => 'হট', 'image' => 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=85'],
-                ['name' => 'PlayStation 5 Demo', 'category' => 'Gaming', 'price' => '৳৭৫,০০০', 'old' => '', 'badge' => 'স্টক সীমিত', 'image' => 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=85'],
+                ['name' => 'PlayStation 5', 'category' => 'Gaming', 'price' => '৳৭৫,০০০', 'old' => '', 'badge' => 'স্টক সীমিত', 'image' => 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=85'],
                 ['name' => 'Smart Watch Air', 'category' => 'Smart Home', 'price' => '৳১৮,৯০০', 'old' => '৳২১,০০০', 'badge' => 'নতুন', 'image' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85'],
             ];
         @endphp
-
-        <div class="bg-[#07111f] text-slate-300">
-            <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 lg:px-8">
-                <p class="flex items-center gap-2"><span class="size-1.5 rounded-full bg-emerald-400"></span>{{ __('অরিজিনাল প্রোডাক্ট • ওয়ারেন্টি • নিরাপদ পেমেন্ট') }}</p>
-                <p class="hidden sm:block">{{ __('ডেমো ই-কমার্স স্টোর') }}</p>
-            </div>
-        </div>
 
         <header class="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 shadow-[0_12px_40px_-30px_rgba(15,23,42,0.75)] backdrop-blur-xl">
             <div class="h-0.5 overflow-hidden bg-transparent">
@@ -181,7 +174,7 @@
             <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
                 <div class="grid gap-4 md:grid-cols-3">
                     <div class="reveal rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-slate-200/60"><span class="grid size-12 place-items-center rounded-xl bg-violet-50 text-violet-700"><x-home-icon name="truck" /></span><h3 class="mt-4 font-bold">{{ __('দ্রুত ডেলিভারি') }}</h3><p class="mt-2 text-sm leading-6 text-slate-600">{{ __('সারা বাংলাদেশের নির্ধারিত এলাকায় দ্রুত ডেলিভারি।') }}</p></div>
-                    <div class="reveal reveal-delay-1 rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-slate-200/60"><span class="grid size-12 place-items-center rounded-xl bg-violet-50 text-violet-700"><x-home-icon name="shield" /></span><h3 class="mt-4 font-bold">{{ __('নিরাপদ কেনাকাটা') }}</h3><p class="mt-2 text-sm leading-6 text-slate-600">{{ __('নিরাপদ পেমেন্ট ও যাচাই করা ডেমো পণ্য।') }}</p></div>
+                    <div class="reveal reveal-delay-1 rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-slate-200/60"><span class="grid size-12 place-items-center rounded-xl bg-violet-50 text-violet-700"><x-home-icon name="shield" /></span><h3 class="mt-4 font-bold">{{ __('নিরাপদ কেনাকাটা') }}</h3><p class="mt-2 text-sm leading-6 text-slate-600">{{ __('নিরাপদ পেমেন্ট ও যাচাই করা পণ্য।') }}</p></div>
                     <div class="reveal reveal-delay-2 rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl hover:shadow-slate-200/60"><span class="grid size-12 place-items-center rounded-xl bg-violet-50 text-violet-700"><x-home-icon name="headset" /></span><h3 class="mt-4 font-bold">{{ __('সাপোর্ট') }}</h3><p class="mt-2 text-sm leading-6 text-slate-600">{{ __('কেনার আগে বা পরে সহায়তার জন্য আমাদের টিম।') }}</p></div>
                 </div>
             </section>
@@ -189,12 +182,12 @@
 
         <footer class="bg-slate-950 text-slate-300" id="footer">
             <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
-                <div><img src="/img/cybertech-01.png" alt="CyberTech" class="h-8 brightness-0 invert"><p class="mt-4 text-sm leading-6 text-slate-400">{{ __('আধুনিক টেক প্রোডাক্টের বিশ্বস্ত ডেমো দোকান।') }}</p></div>
+                <div><img src="/img/cybertech-01.png" alt="CyberTech" class="h-8 brightness-0 invert"><p class="mt-4 text-sm leading-6 text-slate-400">{{ __('আধুনিক টেক প্রোডাক্টের বিশ্বস্ত অনলাইন দোকান।') }}</p></div>
                 <div><h3 class="font-bold text-white">{{ __('শপ') }}</h3><div class="mt-4 grid gap-3 text-sm"><a href="#featured">Laptop</a><a href="#featured">Smartphone</a><a href="#featured">Gaming</a></div></div>
                 <div><h3 class="font-bold text-white">{{ __('সহায়তা') }}</h3><div class="mt-4 grid gap-3 text-sm"><a href="#footer">{{ __('ডেলিভারি') }}</a><a href="#footer">{{ __('রিটার্ন') }}</a><a href="#footer">{{ __('যোগাযোগ') }}</a></div></div>
                 <div><h3 class="font-bold text-white">{{ __('নিউজলেটার') }}</h3><p class="mt-4 text-sm text-slate-300">{{ __('নতুন পণ্য ও অফার সম্পর্কে জানুন।') }}</p><form class="mt-4 flex gap-2"><input class="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm" type="email" placeholder="Email"><button class="rounded-lg bg-violet-500 px-3 py-2 text-sm font-bold text-white" type="button">{{ __('যোগ') }}</button></form></div>
             </div>
-            <div class="border-t border-slate-800"><p class="mx-auto max-w-7xl px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">© {{ now()->year }} CyberTech · {{ __('ডেমো ওয়েবসাইট') }}</p></div>
+            <div class="border-t border-slate-800"><p class="mx-auto max-w-7xl px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">© {{ now()->year }} CyberTech</p></div>
         </footer>
     </body>
 </html>

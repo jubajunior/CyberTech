@@ -127,7 +127,6 @@
                     <p class="text-xs font-bold uppercase tracking-[0.15em] text-violet-600">{{ __('Live operations') }}</p>
                     <h2 class="mt-1 text-lg font-black tracking-tight text-slate-950">{{ __('সাম্প্রতিক অর্ডার') }}</h2>
                 </div>
-                <span class="rounded-full bg-violet-50 px-3 py-1 text-[10px] font-bold text-violet-700">{{ __('ডেমো ডেটা') }}</span>
             </div>
             <div class="overflow-x-auto">
                 <div class="divide-y divide-slate-100 sm:hidden">

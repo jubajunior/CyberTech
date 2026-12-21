@@ -60,7 +60,6 @@
                 <p class="text-xs font-bold uppercase tracking-[0.15em] text-blue-600">{{ __('Order tracking') }}</p>
                 <h2 class="mt-1 text-xl font-black tracking-tight text-slate-950">{{ __('সাম্প্রতিক অর্ডার') }}</h2>
             </div>
-            <span class="text-xs text-slate-400">{{ __('ডেমো অর্ডার') }}</span>
         </div>
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             @foreach ($orders as $order)
