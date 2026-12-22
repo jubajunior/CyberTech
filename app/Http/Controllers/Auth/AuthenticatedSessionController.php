@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,6 +40,33 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
+
+        if ($request->user()->role === UserRole::Customer
+            && $request->session()->has('cart.add_after_login')) {
+            $pending = $request->session()->pull('cart.add_after_login');
+
+            if (is_array($pending)) {
+                $product = Product::find($pending['product_id'] ?? null);
+                $quantity = min(99, max(1, (int) ($pending['quantity'] ?? 1)));
+
+                if ($product && $product->is_active && $quantity <= $product->stock) {
+                    $cart = $request->session()->get('cart', []);
+                    $cart[$product->id] = min(99, ($cart[$product->id] ?? 0) + $quantity);
+                    $request->session()->put('cart', $cart);
+
+                    return redirect()->route('cart.index');
+                }
+            }
+        }
+
+        if ($request->user()->role === UserRole::Customer
+            && $request->session()->has('url.intended')) {
+            $intendedUrl = $request->session()->pull('url.intended');
+
+            if (is_string($intendedUrl)) {
+                return redirect()->to($intendedUrl);
+            }
+        }
 
         return $this->dashboardRedirect($request->user()->role);
     }

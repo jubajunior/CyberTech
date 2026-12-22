@@ -9,7 +9,8 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
-        <main class="grid min-h-screen lg:grid-cols-2">
+        <x-store-navigation />
+        <main class="grid min-h-[calc(100vh-144px)] lg:grid-cols-2">
             <section class="relative hidden overflow-hidden bg-slate-950 px-12 py-14 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
                 <div class="absolute -end-36 -top-32 size-[30rem] rounded-full bg-blue-500/20 blur-3xl"></div>
                 <a class="relative inline-flex items-center" href="{{ route('login') }}">

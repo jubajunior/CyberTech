@@ -8,75 +8,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="bg-[#f7f8fc] font-sans text-[#111827] antialiased">
-        @php
-            $categories = [
-                ['name' => 'Laptop', 'icon' => 'laptop', 'count' => '৪২টি পণ্য'],
-                ['name' => 'Smartphone', 'icon' => 'phone', 'count' => '৬৮টি পণ্য'],
-                ['name' => 'Gaming', 'icon' => 'gaming', 'count' => '৩১টি পণ্য'],
-                ['name' => 'Audio', 'icon' => 'audio', 'count' => '৫৪টি পণ্য'],
-                ['name' => 'Accessories', 'icon' => 'keyboard', 'count' => '৯৩টি পণ্য'],
-                ['name' => 'Smart Home', 'icon' => 'home', 'count' => '২৭টি পণ্য'],
-            ];
-
-            $products = [
-                ['name' => 'CyberBook Pro 14', 'category' => 'Laptop', 'price' => '৳১,১৮,০০০', 'old' => '৳১,৩২,০০০', 'badge' => '১০% ছাড়', 'image' => 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=85'],
-                ['name' => 'Nova Pixel 5G', 'category' => 'Smartphone', 'price' => '৳৬৮,৫০০', 'old' => '', 'badge' => 'নতুন', 'image' => 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=85'],
-                ['name' => 'Pulse Wireless ANC', 'category' => 'Audio', 'price' => '৳১২,৯০০', 'old' => '৳১৫,৫০০', 'badge' => 'বেস্টসেলার', 'image' => 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85'],
-                ['name' => 'Vector Gaming Mouse', 'category' => 'Accessories', 'price' => '৳৪,৮৫০', 'old' => '', 'badge' => 'হট', 'image' => 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=85'],
-                ['name' => 'PlayStation 5', 'category' => 'Gaming', 'price' => '৳৭৫,০০০', 'old' => '', 'badge' => 'স্টক সীমিত', 'image' => 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=85'],
-                ['name' => 'Smart Watch Air', 'category' => 'Smart Home', 'price' => '৳১৮,৯০০', 'old' => '৳২১,০০০', 'badge' => 'নতুন', 'image' => 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85'],
-            ];
-        @endphp
-
-        <header class="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 shadow-[0_12px_40px_-30px_rgba(15,23,42,0.75)] backdrop-blur-xl">
-            <div class="h-0.5 overflow-hidden bg-transparent">
-                <div class="h-full origin-left bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400" data-scroll-progress></div>
-            </div>
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex h-18 items-center gap-4">
-                    <a href="{{ route('home') }}" class="group shrink-0 rounded-lg" aria-label="CyberTech home">
-                        <img src="/img/cybertech-01.png" alt="CyberTech" class="h-9 w-auto transition duration-300 group-hover:scale-[1.03]">
-                    </a>
-                    <form class="hidden flex-1 md:block" action="{{ route('home') }}" method="GET">
-                        <label class="sr-only" for="search">{{ __('পণ্য খুঁজুন') }}</label>
-                        <div class="relative">
-                            <svg class="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
-                            <input id="search" name="search" type="search" class="w-full rounded-2xl border border-slate-200 bg-slate-50/90 py-3 pe-12 ps-11 text-sm outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10" placeholder="{{ __('ল্যাপটপ, ফোন, গেমিং gear খুঁজুন') }}">
-                            <button class="absolute end-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-xl bg-violet-600 text-white shadow-md shadow-violet-600/20 transition hover:bg-violet-700" type="submit" aria-label="{{ __('খুঁজুন') }}">
-                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
-                            </button>
-                        </div>
-                    </form>
-                    <nav class="ms-auto flex items-center gap-2">
-                        <x-language-switcher />
-                        @auth
-                            <a class="hidden rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold sm:inline-flex" href="{{ route(auth()->user()->role->dashboardRouteName()) }}">{{ __('ড্যাশবোর্ড') }}</a>
-                        @else
-                            <a class="hidden rounded-xl px-3 py-2.5 text-sm font-bold text-slate-700 transition hover:text-violet-700 sm:inline-flex" href="{{ route('login') }}">{{ __('লগ ইন') }}</a>
-                            <a class="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-violet-700" href="{{ route('register') }}">{{ __('রেজিস্ট্রেশন') }}</a>
-                        @endauth
-                    </nav>
-                </div>
-                <div class="border-t border-slate-100">
-                    <nav class="flex h-12 items-center gap-2 overflow-x-auto text-sm font-semibold text-slate-600" aria-label="{{ __('প্রধান নেভিগেশন') }}">
-                        <a class="nav-link active whitespace-nowrap rounded-lg px-3 text-violet-700" data-nav-link href="{{ route('home') }}">{{ __('হোম') }}</a>
-                        <a class="nav-link whitespace-nowrap rounded-lg px-3 transition hover:bg-violet-50 hover:text-violet-700" data-nav-link href="#categories">{{ __('ক্যাটাগরি') }}</a>
-                        <a class="nav-link whitespace-nowrap rounded-lg px-3 transition hover:bg-violet-50 hover:text-violet-700" data-nav-link href="#featured">{{ __('ফিচার্ড') }}</a>
-                        <a class="nav-link whitespace-nowrap rounded-lg px-3 transition hover:bg-violet-50 hover:text-violet-700" data-nav-link href="#offers">{{ __('ডিলস') }}</a>
-                        <a class="nav-link whitespace-nowrap rounded-lg px-3 transition hover:bg-violet-50 hover:text-violet-700" data-nav-link href="#footer">{{ __('কন্টাক্ট') }}</a>
-                    </nav>
-                </div>
-                <form class="mb-3 md:hidden" action="{{ route('home') }}" method="GET">
-                    <label class="sr-only" for="mobile-search">{{ __('পণ্য খুঁজুন') }}</label>
-                    <div class="relative">
-                        <input id="mobile-search" name="search" type="search" class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pe-11 ps-3 text-sm outline-none transition focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-500/10" placeholder="{{ __('পণ্য খুঁজুন') }}">
-                        <button class="absolute end-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg bg-violet-600 text-white" type="submit" aria-label="{{ __('খুঁজুন') }}">
-                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </header>
+        <x-store-navigation />
 
         <main>
             <section class="hero-mesh overflow-hidden bg-[rgb(7,17,31)] text-white">
@@ -112,14 +44,14 @@
             </section>
 
             <section class="border-b border-slate-200 bg-[#f8fafc]" id="categories">
-                <div class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-slate-200 sm:grid-cols-3 lg:grid-cols-6">
+                <div class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-slate-200 sm:grid-cols-3 lg:grid-cols-4">
                     @foreach ($categories as $index => $category)
-                        <a class="reveal group bg-white px-4 py-7 text-center transition hover:bg-violet-50" style="transition-delay: {{ $index * 45 }}ms" href="#featured">
-                            <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-slate-100 text-slate-700 transition duration-300 group-hover:-translate-y-2 group-hover:rotate-3 group-hover:bg-violet-100 group-hover:text-violet-700">
-                                <x-home-icon :name="$category['icon']" class="size-7" />
+                        <a class="reveal group bg-white px-3 py-4 text-center transition hover:bg-violet-50 sm:px-4 sm:py-5" style="transition-delay: {{ $index * 45 }}ms" href="{{ route('categories.show', $category['slug']) }}">
+                            <span class="mx-auto grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-700 transition duration-300 group-hover:-translate-y-1 group-hover:rotate-3 group-hover:bg-violet-100 group-hover:text-violet-700 sm:size-12">
+                                <x-home-icon :name="$category['icon']" class="size-6" />
                             </span>
-                            <span class="mt-3 block text-sm font-bold transition group-hover:text-violet-700">{{ __($category['name']) }}</span>
-                            <span class="mt-1 block text-xs text-slate-400">{{ __($category['count']) }}</span>
+                            <span class="mt-2 block text-xs font-bold leading-tight transition group-hover:text-violet-700 sm:text-sm">{{ __($category['name']) }}</span>
+                            <span class="mt-0.5 block text-[10px] text-slate-400 sm:text-xs">{{ $category['count'] }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -135,29 +67,74 @@
                 </div>
 
                 <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach ($products as $index => $product)
+                    @foreach ($featuredProducts as $index => $product)
                         <article class="reveal product-card group overflow-hidden rounded-2xl border border-slate-200 bg-white" style="transition-delay: {{ ($index % 3) * 90 }}ms">
                             <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
-                                <img class="size-full object-cover transition duration-500 group-hover:scale-105" src="{{ $product['image'] }}" alt="{{ $product['name'] }}">
+                                <a href="{{ route('products.show', $product['slug']) }}" aria-label="{{ $product['name'] }}">
+                                    <img class="size-full object-cover transition duration-500 group-hover:scale-105" src="{{ $product['image'] }}" alt="{{ $product['name'] }}">
+                                </a>
                                 <span class="absolute start-3 top-3 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-sm">{{ __($product['badge']) }}</span>
                             </div>
                             <div class="p-5">
                                 <p class="text-xs font-bold uppercase tracking-[0.14em] text-violet-700">{{ __($product['category']) }}</p>
-                                <h3 class="mt-2 text-lg font-bold tracking-tight">{{ $product['name'] }}</h3>
+                                <h3 class="mt-2 text-lg font-bold tracking-tight"><a class="hover:text-violet-700" href="{{ route('products.show', $product['slug']) }}">{{ $product['name'] }}</a></h3>
                                 <div class="mt-4 flex items-center justify-between gap-3">
                                     <div>
-                                        <span class="text-lg font-black">{{ __($product['price']) }}</span>
+                                        <span class="text-lg font-black">{{ $product['price'] }}</span>
                                         @if ($product['old'])
-                                            <span class="ms-2 text-sm text-slate-400 line-through">{{ __($product['old']) }}</span>
+                                            <span class="ms-2 text-sm text-slate-400 line-through">{{ $product['old'] }}</span>
                                         @endif
                                     </div>
-                                    <button class="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-950 text-white transition hover:rotate-90 hover:bg-violet-700" type="button" aria-label="{{ $product['name'] }} {{ __('কার্টে যোগ করুন') }}">+</button>
+                                    <form method="POST" action="{{ route('cart.store', $product['slug']) }}">
+                                        @csrf
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button class="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-950 text-white transition hover:rotate-90 hover:bg-violet-700" type="submit" aria-label="{{ $product['name'] }} {{ __('কার্টে যোগ করুন') }}">+</button>
+                                    </form>
                                 </div>
                             </div>
                         </article>
                     @endforeach
                 </div>
             </section>
+
+            @if ($newArrivals->isNotEmpty())
+                <section class="border-y border-slate-200 bg-white">
+                    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+                        <div class="reveal flex items-end justify-between gap-4">
+                            <div>
+                                <p class="text-sm font-bold uppercase tracking-[0.16em] text-violet-700">{{ __('নতুন এসেছে') }}</p>
+                                <h2 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ __('নতুন অ্যারাইভাল') }}</h2>
+                            </div>
+                            <a class="text-sm font-bold text-slate-700 hover:text-violet-700" href="{{ route('products.index') }}">{{ __('সব প্রোডাক্ট') }} →</a>
+                        </div>
+                        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            @foreach ($newArrivals as $index => $product)
+                                <article class="reveal group overflow-hidden rounded-2xl border border-slate-200 bg-white" style="transition-delay: {{ $index * 70 }}ms">
+                                    <a class="block" href="{{ route('products.show', $product) }}">
+                                        @if ($product->image_url)
+                                            <img class="h-48 w-full object-cover transition duration-500 group-hover:scale-105" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                                        @else
+                                            <div class="grid h-48 place-items-center bg-slate-100 text-sm text-slate-400">No image</div>
+                                        @endif
+                                    </a>
+                                    <div class="p-4">
+                                        <p class="text-xs font-bold text-violet-700">{{ $product->category?->name }}</p>
+                                        <h3 class="mt-1 truncate font-bold"><a href="{{ route('products.show', $product) }}">{{ $product->name }}</a></h3>
+                                        <div class="mt-3 flex items-center justify-between gap-3">
+                                            <strong>৳{{ number_format((float) $product->price, 2) }}</strong>
+                                            <form method="POST" action="{{ route('cart.store', $product) }}">
+                                                @csrf
+                                                <input type="hidden" name="quantity" value="1">
+                                                <button class="grid size-9 place-items-center rounded-lg bg-slate-950 text-white hover:bg-violet-700" type="submit" aria-label="Add {{ $product->name }} to cart">+</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    </div>
+                </section>
+            @endif
 
             <section class="bg-gradient-to-r from-indigo-800 via-violet-700 to-fuchsia-700" id="offers">
                 <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:px-8">
@@ -181,11 +158,19 @@
         </main>
 
         <footer class="bg-slate-950 text-slate-300" id="footer">
-            <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4 lg:px-8">
+            <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-5 lg:px-8">
                 <div><img src="/img/cybertech-01.png" alt="CyberTech" class="h-8 brightness-0 invert"><p class="mt-4 text-sm leading-6 text-slate-400">{{ __('আধুনিক টেক প্রোডাক্টের বিশ্বস্ত অনলাইন দোকান।') }}</p></div>
                 <div><h3 class="font-bold text-white">{{ __('শপ') }}</h3><div class="mt-4 grid gap-3 text-sm"><a href="#featured">Laptop</a><a href="#featured">Smartphone</a><a href="#featured">Gaming</a></div></div>
-                <div><h3 class="font-bold text-white">{{ __('সহায়তা') }}</h3><div class="mt-4 grid gap-3 text-sm"><a href="#footer">{{ __('ডেলিভারি') }}</a><a href="#footer">{{ __('রিটার্ন') }}</a><a href="#footer">{{ __('যোগাযোগ') }}</a></div></div>
-                <div><h3 class="font-bold text-white">{{ __('নিউজলেটার') }}</h3><p class="mt-4 text-sm text-slate-300">{{ __('নতুন পণ্য ও অফার সম্পর্কে জানুন।') }}</p><form class="mt-4 flex gap-2"><input class="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm" type="email" placeholder="Email"><button class="rounded-lg bg-violet-500 px-3 py-2 text-sm font-bold text-white" type="button">{{ __('যোগ') }}</button></form></div>
+                <div><h3 class="font-bold text-white">{{ __('সহায়তা') }}</h3><div class="mt-4 grid gap-3 text-sm"><a href="{{ route('shipping-policy') }}">{{ __('ডেলিভারি') }}</a><a href="{{ route('return-refund') }}">{{ __('রিটার্ন') }}</a><a href="{{ route('contact') }}">{{ __('যোগাযোগ') }}</a><a href="{{ route('faq') }}">FAQ</a></div></div>
+                <div><h3 class="font-bold text-white">Legal</h3><div class="mt-4 grid gap-3 text-sm"><a href="{{ route('privacy') }}">Privacy</a><a href="{{ route('terms') }}">Terms</a><a href="{{ route('about') }}">About</a></div></div>
+                <div><h3 class="font-bold text-white">{{ __('নিউজলেটার') }}</h3><p class="mt-4 text-sm text-slate-300">{{ __('নতুন পণ্য ও অফার সম্পর্কে জানুন।') }}</p>
+                    @if (session('newsletter_status'))<p class="mt-3 text-xs font-bold text-emerald-300">{{ session('newsletter_status') }}</p>@endif
+                    <form class="mt-4 flex gap-2" action="{{ route('newsletter.store') }}" method="POST">
+                        @csrf
+                        <input class="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm" type="email" name="email" placeholder="Email" required>
+                        <button class="rounded-lg bg-violet-500 px-3 py-2 text-sm font-bold text-white" type="submit">{{ __('যোগ') }}</button>
+                    </form>
+                </div>
             </div>
             <div class="border-t border-slate-800"><p class="mx-auto max-w-7xl px-4 py-5 text-xs text-slate-500 sm:px-6 lg:px-8">© {{ now()->year }} CyberTech</p></div>
         </footer>

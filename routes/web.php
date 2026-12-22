@@ -1,15 +1,109 @@
 <?php
 
+use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\OrderManagementController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\SuperAdminDashboardController;
+use App\Http\Controllers\SupportRequestController;
+use App\Http\Controllers\WishlistController;
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('home');
+    $categories = Category::where('is_active', true)
+        ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
+        ->orderBy('sort_order')
+        ->get()
+        ->map(function (Category $category) {
+            $icons = [
+                'laptops' => 'laptop',
+                'smartphones' => 'phone',
+                'gaming' => 'gaming',
+                'audio' => 'audio',
+                'accessories' => 'keyboard',
+                'smart-home' => 'home',
+                'mouse' => 'gaming',
+                'keyboard' => 'keyboard',
+            ];
+
+            return [
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'icon' => $icons[$category->slug] ?? 'home',
+                'count' => $category->products_count.' products',
+            ];
+        })
+        ->all();
+
+    $featuredProducts = Product::with('category')
+        ->where('is_active', true)
+        ->where(function ($query) {
+            $query->where('is_featured', true)->orWhere('stock', '>', 0);
+        })
+        ->latest()
+        ->limit(6)
+        ->get()
+        ->map(fn (Product $product) => [
+            'slug' => $product->slug,
+            'name' => $product->name,
+            'category' => $product->category?->name ?? 'Products',
+            'price' => '৳'.number_format((float) $product->price, 0),
+            'old' => $product->compare_at_price ? '৳'.number_format((float) $product->compare_at_price, 0) : '',
+            'badge' => $product->is_featured ? 'নতুন' : 'বেস্টসেলার',
+            'image' => $product->image_url ?: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=85',
+        ]);
+
+    $newArrivals = Product::with('category')
+        ->where('is_active', true)
+        ->latest()
+        ->limit(4)
+        ->get();
+
+    return view('home', compact('categories', 'featuredProducts', 'newArrivals'));
 })->name('home');
+
+Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
+
+Route::get('/products', [ProductController::class, 'catalog'])->name('products.index');
+Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
+Route::view('/about', 'support.about')->name('about');
+Route::view('/faq', 'support.faq')->name('faq');
+Route::view('/contact', 'support.contact')->name('contact');
+Route::post('/contact', [SupportRequestController::class, 'store'])->name('contact.submit');
+Route::view('/privacy', 'support.privacy')->name('privacy');
+Route::view('/terms', 'support.terms')->name('terms');
+Route::view('/return-refund', 'support.return-refund')->name('return-refund');
+Route::view('/shipping-policy', 'support.shipping')->name('shipping-policy');
+Route::get('/robots.txt', fn () => response("User-agent: *\nAllow: /\nSitemap: ".route('sitemap'), 200, ['Content-Type' => 'text/plain']));
+Route::get('/sitemap.xml', function () {
+    $products = Product::where('is_active', true)->orderBy('updated_at')->get();
+
+    return response()->view('seo.sitemap', ['products' => $products])
+        ->header('Content-Type', 'application/xml');
+})->name('sitemap');
+Route::post('/cart/{product:slug}', [CartController::class, 'store'])->name('cart.store');
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::put('/cart/{product:slug}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/{product:slug}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::post('/coupon/apply', [CouponController::class, 'apply'])->name('coupon.apply');
+Route::delete('/coupon/remove', [CouponController::class, 'remove'])->name('coupon.remove');
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
+});
 
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])
@@ -28,9 +122,39 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/customer/dashboard', CustomerDashboardController::class)
         ->name('customer.dashboard');
+    Route::get('/orders', [OrderManagementController::class, 'customerIndex'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderManagementController::class, 'track'])->name('orders.track');
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/{product:slug}/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::delete('/wishlist/{wishlistItem}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+    Route::post('/products/{product:slug}/reviews', [ProductReviewController::class, 'store'])->name('products.reviews.store');
 });
 
 Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::get('/super-admin/dashboard', SuperAdminDashboardController::class)
         ->name('super-admin.dashboard');
+    Route::get('/super-admin/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+    Route::post('/super-admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::put('/super-admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::delete('/super-admin/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
+    Route::get('/super-admin/products', [ProductController::class, 'index'])->name('admin.products.index');
+    Route::post('/super-admin/products', [ProductController::class, 'store'])->name('admin.products.store');
+    Route::put('/super-admin/products/{product}', [ProductController::class, 'update'])->name('admin.products.update');
+    Route::delete('/super-admin/products/{product}', [ProductController::class, 'destroy'])->name('admin.products.destroy');
+    Route::patch('/super-admin/products/{product}/status', [ProductController::class, 'toggleStatus'])->name('admin.products.status');
+    Route::patch('/super-admin/products/{product}/featured', [ProductController::class, 'toggleFeatured'])->name('admin.products.featured');
+    Route::get('/super-admin/orders', [OrderManagementController::class, 'adminIndex'])->name('admin.orders.index');
+    Route::patch('/super-admin/orders/{order}/status', [OrderManagementController::class, 'updateStatus'])->name('admin.orders.status');
+    Route::patch('/super-admin/orders/{order}/payment-status', [OrderManagementController::class, 'updatePaymentStatus'])->name('admin.orders.payment-status');
+    Route::patch('/super-admin/orders/{order}/shipment', [OrderManagementController::class, 'updateShipment'])->name('admin.orders.shipment');
+    Route::get('/super-admin/coupons', [CouponController::class, 'index'])->name('admin.coupons.index');
+    Route::post('/super-admin/coupons', [CouponController::class, 'store'])->name('admin.coupons.store');
+    Route::delete('/super-admin/coupons/{coupon}', [CouponController::class, 'destroy'])->name('admin.coupons.destroy');
+    Route::get('/super-admin/reviews', [ProductReviewController::class, 'adminIndex'])->name('admin.reviews.index');
+    Route::patch('/super-admin/reviews/{review}/approve', [ProductReviewController::class, 'approve'])->name('admin.reviews.approve');
+    Route::delete('/super-admin/reviews/{review}', [ProductReviewController::class, 'destroy'])->name('admin.reviews.destroy');
+    Route::get('/super-admin/reports', AdminReportController::class)->name('admin.reports.index');
+    Route::get('/super-admin/support', [SupportRequestController::class, 'adminIndex'])->name('admin.support.index');
+    Route::get('/super-admin/newsletters', [NewsletterController::class, 'adminIndex'])->name('admin.newsletters.index');
+    Route::get('/super-admin/newsletters/export', [NewsletterController::class, 'export'])->name('admin.newsletters.export');
 });
