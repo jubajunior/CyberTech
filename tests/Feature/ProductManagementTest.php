@@ -111,4 +111,29 @@ class ProductManagementTest extends TestCase
             ->assertJsonPath('items.0.name', 'Black Wireless Mouse')
             ->assertJsonPath('items.0.category', 'Accessories');
     }
+
+    public function test_public_products_page_renders_mobile_catalog_ui(): void
+    {
+        $category = Category::create([
+            'name' => 'Accessories',
+            'slug' => 'accessories',
+            'is_active' => true,
+        ]);
+        Product::create([
+            'category_id' => $category->id,
+            'name' => 'Black Wireless Mouse',
+            'slug' => 'black-wireless-mouse',
+            'sku' => 'WM-001',
+            'price' => 999,
+            'stock' => 6,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('data-mobile-products', false)
+            ->assertSeeText('Categories')
+            ->assertSeeText('Black Wireless Mouse')
+            ->assertSeeText('Limited stock');
+    }
 }

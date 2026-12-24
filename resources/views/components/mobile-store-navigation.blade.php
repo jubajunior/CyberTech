@@ -95,8 +95,9 @@
             </form>
         </header>
 
-        <nav class="fixed inset-x-0 bottom-0 z-50 border-t border-violet-200 bg-white/95 px-3 pb-[max(.55rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-12px_40px_-28px_rgba(15,23,42,.45)] backdrop-blur-xl" aria-label="{{ __('Mobile navigation') }}" data-mobile-nav>
-            <div class="mx-auto grid max-w-md grid-cols-5 gap-1">
+        <nav class="fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md overflow-hidden rounded-[1.75rem] border border-violet-200/80 bg-white/95 px-2 pb-[max(.45rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_18px_55px_-24px_rgba(76,29,149,.65)] backdrop-blur-xl" aria-label="{{ __('Mobile navigation') }}" data-mobile-nav>
+            <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400" aria-hidden="true"></div>
+            <div class="grid grid-cols-5 gap-1">
                 <a @class(['flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-[10px] font-bold', 'text-violet-700' => request()->routeIs('home'), 'text-slate-500' => ! request()->routeIs('home')]) href="{{ route('home') }}" @if(request()->routeIs('home')) aria-current="page" @endif>
                     <span @class(['grid size-8 place-items-center rounded-full', 'bg-violet-50' => request()->routeIs('home'), 'bg-transparent' => ! request()->routeIs('home')])><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10M9.5 20v-6h5v6"/></svg></span>
                     <span>{{ __('Home') }}</span>
