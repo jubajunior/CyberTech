@@ -60,13 +60,13 @@
                 <p class="text-xs font-bold uppercase tracking-[0.15em] text-blue-600">{{ __('Order tracking') }}</p>
                 <h2 class="mt-1 text-xl font-black tracking-tight text-slate-950">{{ __('সাম্প্রতিক অর্ডার') }}</h2>
             </div>
-            <a class="text-xs font-bold text-blue-700" href="{{ route('orders.index') }}">View all orders →</a>
+            <a class="text-xs font-bold text-blue-700" href="{{ route('orders.index') }}">{{ __('View all orders') }} →</a>
         </div>
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             @if (count($orders) === 0)
                 <div class="p-8 text-center">
-                    <p class="font-bold text-slate-700">No orders yet.</p>
-                    <a class="mt-3 inline-flex rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white" href="{{ route('products.index') }}">Start shopping</a>
+                    <p class="font-bold text-slate-700">{{ __('No orders yet.') }}</p>
+                    <a class="mt-3 inline-flex rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white" href="{{ route('products.index') }}">{{ __('Start shopping') }}</a>
                 </div>
             @endif
             @foreach ($orders as $order)
@@ -103,7 +103,7 @@
                         @if ($product['image'])
                             <img class="size-full object-cover transition duration-500 group-hover:scale-105" src="{{ $product['image'] }}" alt="{{ $product['name'] }}">
                         @else
-                            <div class="grid size-full place-items-center text-sm text-slate-400">No image</div>
+                            <div class="grid size-full place-items-center text-sm text-slate-400">{{ __('No image') }}</div>
                         @endif
                         <span class="absolute start-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-slate-600 shadow-sm">{{ $product['badge'] }}</span>
                     </a>
@@ -112,9 +112,9 @@
                         <h3 class="mt-1 truncate text-sm font-bold text-slate-900">{{ $product['name'] }}</h3>
                         <div class="mt-3 flex items-center justify-between gap-2">
                             <span class="text-sm font-black text-slate-950">{{ $product['price'] }}</span>
-                            <form method="POST" action="{{ route('wishlist.toggle', $product['slug']) }}">@csrf<button class="grid size-8 place-items-center rounded-full border border-slate-200 text-slate-500 hover:border-rose-200 hover:text-rose-600" type="submit" aria-label="Add {{ $product['name'] }} to wishlist">♡</button></form>
+                            <form method="POST" action="{{ route('wishlist.toggle', $product['slug']) }}">@csrf<button class="grid size-8 place-items-center rounded-full border border-slate-200 text-slate-500 hover:border-rose-200 hover:text-rose-600" type="submit" aria-label="{{ __('Add :product to your wishlist', ['product' => $product['name']]) }}">♡</button></form>
                         </div>
-                        <a class="mt-3 block rounded-xl bg-slate-950 px-3 py-2.5 text-center text-xs font-bold text-white hover:bg-blue-700" href="{{ route('products.show', $product['slug']) }}">View product</a>
+                        <a class="mt-3 block rounded-xl bg-slate-950 px-3 py-2.5 text-center text-xs font-bold text-white hover:bg-blue-700" href="{{ route('products.show', $product['slug']) }}">{{ __('View product') }}</a>
                     </div>
                 </article>
             @endforeach

@@ -8,11 +8,13 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerDashboardController;
+use App\Http\Controllers\FaqController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\OrderManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReviewController;
+use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SupportRequestController;
 use App\Http\Controllers\WishlistController;
@@ -41,7 +43,7 @@ Route::get('/', function () {
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'icon' => $icons[$category->slug] ?? 'home',
-                'count' => $category->products_count.' products',
+                'count' => __(':count products', ['count' => $category->products_count]),
             ];
         })
         ->all();
@@ -76,11 +78,12 @@ Route::get('/', function () {
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
 
 Route::get('/products', [ProductController::class, 'catalog'])->name('products.index');
+Route::get('/products/suggestions', [ProductController::class, 'suggestions'])->name('products.suggestions');
 Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
 Route::view('/about', 'support.about')->name('about');
-Route::view('/faq', 'support.faq')->name('faq');
-Route::view('/contact', 'support.contact')->name('contact');
+Route::get('/faq', [FaqController::class, 'publicIndex'])->name('faq');
+Route::get('/contact', [SupportRequestController::class, 'contact'])->name('contact');
 Route::post('/contact', [SupportRequestController::class, 'store'])->name('contact.submit');
 Route::view('/privacy', 'support.privacy')->name('privacy');
 Route::view('/terms', 'support.terms')->name('terms');
@@ -99,11 +102,10 @@ Route::put('/cart/{product:slug}', [CartController::class, 'update'])->name('car
 Route::delete('/cart/{product:slug}', [CartController::class, 'destroy'])->name('cart.destroy');
 Route::post('/coupon/apply', [CouponController::class, 'apply'])->name('coupon.apply');
 Route::delete('/coupon/remove', [CouponController::class, 'remove'])->name('coupon.remove');
-Route::middleware(['auth', 'role:customer'])->group(function () {
-    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-    Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
-});
+Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/buy-now/{product:slug}', [CheckoutController::class, 'buyNow'])->name('checkout.buy-now');
+Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
 
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])
@@ -157,4 +159,10 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::get('/super-admin/support', [SupportRequestController::class, 'adminIndex'])->name('admin.support.index');
     Route::get('/super-admin/newsletters', [NewsletterController::class, 'adminIndex'])->name('admin.newsletters.index');
     Route::get('/super-admin/newsletters/export', [NewsletterController::class, 'export'])->name('admin.newsletters.export');
+    Route::get('/super-admin/settings', [SiteSettingController::class, 'edit'])->name('admin.settings.edit');
+    Route::put('/super-admin/settings', [SiteSettingController::class, 'update'])->name('admin.settings.update');
+    Route::get('/super-admin/faqs', [FaqController::class, 'index'])->name('admin.faqs.index');
+    Route::post('/super-admin/faqs', [FaqController::class, 'store'])->name('admin.faqs.store');
+    Route::put('/super-admin/faqs/{faq}', [FaqController::class, 'update'])->name('admin.faqs.update');
+    Route::delete('/super-admin/faqs/{faq}', [FaqController::class, 'destroy'])->name('admin.faqs.destroy');
 });

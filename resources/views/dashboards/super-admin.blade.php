@@ -66,7 +66,7 @@
             </div>
             <div class="mb-4 flex items-baseline gap-2">
                 <span class="text-2xl font-black text-slate-950">৳{{ number_format($chartWeekTotal, 2) }}</span>
-                <span class="text-xs font-semibold text-slate-500">{{ $period === 'month' ? 'Last 30 days' : 'Last 7 days' }}</span>
+                <span class="text-xs font-semibold text-slate-500">{{ $period === 'month' ? __('Last 30 days') : __('Last 7 days') }}</span>
             </div>
             <div class="overflow-hidden">
                 <svg class="h-52 w-full sm:h-60" viewBox="0 0 720 230" role="img" aria-label="{{ __('Sales trend from Monday to Sunday') }}">
@@ -127,11 +127,11 @@
                     <p class="text-xs font-bold uppercase tracking-[0.15em] text-violet-600">{{ __('Live operations') }}</p>
                     <h2 class="mt-1 text-lg font-black tracking-tight text-slate-950">{{ __('সাম্প্রতিক অর্ডার') }}</h2>
                 </div>
-                <a class="text-xs font-bold text-violet-700 hover:text-violet-900" href="{{ route('admin.orders.index') }}">View all →</a>
+                <a class="text-xs font-bold text-violet-700 hover:text-violet-900" href="{{ route('admin.orders.index') }}">{{ __('View all') }} →</a>
             </div>
             <div class="overflow-x-auto">
                 @if (count($recentOrders) === 0)
-                    <p class="p-6 text-sm text-slate-500">No orders yet.</p>
+                    <p class="p-6 text-sm text-slate-500">{{ __('No orders yet.') }}</p>
                 @endif
                 <div class="divide-y divide-slate-100 sm:hidden">
                     @foreach ($recentOrders as $order)
@@ -148,7 +148,7 @@
                                 <span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ $order['statusClass'] }}">{{ $order['status'] }}</span>
                             </div>
                             <p class="text-[11px] text-slate-400">{{ $order['date'] }}</p>
-                            <a class="inline-flex text-xs font-bold text-violet-700" href="{{ route('admin.orders.index') }}">Manage order →</a>
+                            <a class="inline-flex text-xs font-bold text-violet-700" href="{{ route('admin.orders.index') }}">{{ __('Manage order') }} →</a>
                         </article>
                     @endforeach
                 </div>
@@ -192,7 +192,7 @@
                 @endforeach
             </div>
             @if (count($inventory) === 0)
-                <p class="text-sm text-slate-500">No low-stock products.</p>
+                <p class="text-sm text-slate-500">{{ __('No low-stock products.') }}</p>
             @endif
             <a class="mt-6 block w-full rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-bold text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700" href="{{ route('admin.products.index') }}">{{ __('ইনভেন্টরি ম্যানেজ করুন') }} <span aria-hidden="true">→</span></a>
         </article>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -9,12 +10,33 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CheckoutController extends Controller
 {
+    public function buyNow(Request $request, Product $product): RedirectResponse
+    {
+        $this->ensureGuestOrCustomer();
+
+        $validated = $request->validate([
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        abort_unless($product->is_active, 404);
+        $quantity = $validated['quantity'] ?? 1;
+        abort_if($quantity > $product->stock, 422, 'Not enough stock.');
+
+        $request->session()->put('cart', [$product->id => $quantity]);
+        $request->session()->forget('coupon_code');
+
+        return redirect()->route('checkout.create');
+    }
+
     public function create(): View|RedirectResponse
     {
+        $this->ensureGuestOrCustomer();
+
         $cart = $this->cartItems();
         if ($cart === []) {
             return redirect()->route('cart.index')->with('status', 'Your cart is empty.');
@@ -29,17 +51,43 @@ class CheckoutController extends Controller
         }
         $discount = $coupon ? $couponController->discount($coupon, (float) $subtotal) : 0;
 
-        return view('checkout.create', ['cart' => $cart, 'coupon' => $coupon, 'discount' => $discount]);
+        $locationOptions = config('bangladesh_locations');
+        foreach ($locationOptions as &$division) {
+            foreach ($division['districts'] as $districtKey => &$district) {
+                $district['upazilas'] = config("bangladesh_upazilas.{$districtKey}", []);
+            }
+            unset($district);
+        }
+        unset($division);
+
+        return view('checkout.create', [
+            'cart' => $cart,
+            'coupon' => $coupon,
+            'discount' => $discount,
+            'locationOptions' => $locationOptions,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $this->ensureGuestOrCustomer();
+
+        $division = $request->string('division')->toString();
+        $districts = config("bangladesh_locations.{$division}.districts", []);
+        $district = $request->string('district')->toString();
+        $upazilas = config("bangladesh_upazilas.{$district}", []);
+
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:100'],
-            'customer_email' => ['required', 'email', 'max:150'],
             'customer_phone' => ['required', 'string', 'max:30'],
-            'shipping_address' => ['required', 'string', 'max:1000'],
-            'payment_method' => ['required', 'in:cod'],
+            'division' => ['required', 'string', Rule::in(array_keys(config('bangladesh_locations', [])))],
+            'district' => ['required', 'string', Rule::in(array_keys($districts))],
+            'area_name' => ['required', 'string', Rule::in($upazilas)],
+            'house_street' => ['required', 'string', 'max:255'],
+            'payment_method' => [
+                'required',
+                Rule::in(['cod', 'bangla_qr', 'bank', 'bkash', 'nagad']),
+            ],
         ]);
 
         $cart = $this->cartItems();
@@ -59,9 +107,18 @@ class CheckoutController extends Controller
             $request->session()->forget('coupon_code');
         }
         $discount = $coupon ? $couponController->discount($coupon, (float) $subtotal) : 0;
-        $order = DB::transaction(function () use ($validated, $cart, $subtotal, $shipping, $discount, $coupon, $request) {
+        $shippingAddress = implode(', ', [
+            $validated['house_street'],
+            $validated['area_name'],
+            $validated['district'],
+            $validated['division'],
+        ]);
+
+        $order = DB::transaction(function () use ($validated, $shippingAddress, $cart, $subtotal, $shipping, $discount, $coupon, $request) {
             $order = Order::create([
                 ...$validated,
+                'customer_email' => null,
+                'shipping_address' => $shippingAddress,
                 'user_id' => $request->user()?->id,
                 'number' => 'CT-'.strtoupper(Str::random(8)),
                 'status' => 'pending',
@@ -116,5 +173,14 @@ class CheckoutController extends Controller
             'quantity' => (int) $cart[$product->id],
             'subtotal' => (float) $product->price * (int) $cart[$product->id],
         ])->values()->all();
+    }
+
+    private function ensureGuestOrCustomer(): void
+    {
+        abort_if(
+            auth()->check() && auth()->user()->role !== UserRole::Customer,
+            403,
+            'Only customer accounts can place orders.',
+        );
     }
 }

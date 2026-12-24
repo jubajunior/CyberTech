@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -13,6 +14,37 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    public function suggestions(Request $request): JsonResponse
+    {
+        $search = $request->string('q')->trim()->toString();
+
+        if (Str::length($search) < 2) {
+            return response()->json(['items' => []]);
+        }
+
+        $items = Product::with('category')
+            ->where('is_active', true)
+            ->where(function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhere('short_description', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('category', fn ($category) => $category->where('name', 'like', "%{$search}%"));
+            })
+            ->latest()
+            ->limit(6)
+            ->get()
+            ->map(fn (Product $product) => [
+                'name' => $product->name,
+                'category' => $product->category?->name,
+                'price' => '৳'.number_format((float) $product->price, 2),
+                'image_url' => $product->image_url,
+                'url' => route('products.show', $product),
+            ]);
+
+        return response()->json(['items' => $items]);
+    }
+
     public function index(Request $request): View
     {
         $products = Product::with('category')

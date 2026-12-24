@@ -34,6 +34,19 @@ class DashboardAccessTest extends TestCase
             ->assertSee('src="/img/cybertech-01.png"', false);
     }
 
+    public function test_customer_dashboard_uses_mobile_store_navigation(): void
+    {
+        $customer = User::factory()->create();
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertSee('data-mobile-dashboard-navigation="true"', false)
+            ->assertSee('data-mobile-store-menu', false)
+            ->assertSee('data-mobile-nav', false)
+            ->assertSee('data-mobile-store-menu-link', false);
+    }
+
     public function test_customer_cannot_view_super_admin_dashboard(): void
     {
         $customer = User::factory()->create();

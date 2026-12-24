@@ -17,16 +17,7 @@ class CartController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
-        if (! $request->user()) {
-            $request->session()->put('cart.add_after_login', [
-                'product_id' => $product->id,
-                'quantity' => (int) ($request->input('quantity', 1)),
-            ]);
-
-            return redirect()->guest(route('login'));
-        }
-
-        if ($request->user()->role !== UserRole::Customer) {
+        if ($request->user() && $request->user()->role !== UserRole::Customer) {
             abort(403, 'Only customer accounts can place orders.');
         }
 

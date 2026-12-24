@@ -86,4 +86,29 @@ class ProductManagementTest extends TestCase
             'stock' => 10,
         ]);
     }
+
+    public function test_search_suggestions_match_product_name_category_and_description(): void
+    {
+        $category = Category::create([
+            'name' => 'Accessories',
+            'slug' => 'accessories',
+            'is_active' => true,
+        ]);
+        Product::create([
+            'category_id' => $category->id,
+            'name' => 'Black Wireless Mouse',
+            'slug' => 'black-wireless-mouse',
+            'sku' => 'WM-001',
+            'short_description' => 'Compact black mouse.',
+            'price' => 999,
+            'stock' => 10,
+            'is_active' => true,
+        ]);
+
+        $this->getJson(route('products.suggestions', ['q' => 'black']))
+            ->assertOk()
+            ->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.name', 'Black Wireless Mouse')
+            ->assertJsonPath('items.0.category', 'Accessories');
+    }
 }

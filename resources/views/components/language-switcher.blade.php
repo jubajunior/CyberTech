@@ -1,13 +1,12 @@
 @php
     $currentRoute = request()->route()?->getName();
-    $returnRoute = in_array($currentRoute, config('locales.return_routes'), true)
-        ? $currentRoute
-        : 'home';
+    $returnRoute = $currentRoute ?: 'home';
 @endphp
 
 <form class="shrink-0" method="POST" action="{{ route('language.update') }}" aria-label="{{ __('Language') }}">
     @csrf
     <input type="hidden" name="return_route" value="{{ $returnRoute }}">
+    <input type="hidden" name="return_url" value="{{ request()->fullUrl() }}">
     <label class="sr-only" for="site-language">{{ __('Language') }}</label>
     <div class="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
         <svg class="ms-1.5 size-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
