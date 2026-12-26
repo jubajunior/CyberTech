@@ -129,6 +129,7 @@ class ProductController extends Controller
         $validated['slug'] = $validated['slug'] ?: Str::slug($validated['name']);
         $validated['is_active'] = $request->boolean('is_active');
         $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['requires_advance_payment'] = $request->boolean('requires_advance_payment');
         Product::create($validated);
 
         return redirect()->route('admin.products.index')->with('status', 'Product created.');
@@ -140,6 +141,7 @@ class ProductController extends Controller
         $validated['slug'] = $validated['slug'] ?: Str::slug($validated['name']);
         $validated['is_active'] = $request->boolean('is_active');
         $validated['is_featured'] = $request->boolean('is_featured');
+        $validated['requires_advance_payment'] = $request->boolean('requires_advance_payment');
         $product->update($validated);
 
         return redirect()->route('admin.products.index')->with('status', 'Product updated.');
@@ -181,6 +183,7 @@ class ProductController extends Controller
             'image_url' => ['nullable', 'url', 'max:2048'],
             'is_active' => ['nullable', 'boolean'],
             'is_featured' => ['nullable', 'boolean'],
+            'requires_advance_payment' => ['nullable', 'boolean'],
         ]);
     }
 }

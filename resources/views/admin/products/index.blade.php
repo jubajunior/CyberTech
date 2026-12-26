@@ -14,13 +14,6 @@
             </a>
         </div>
 
-        @if (session('status'))
-            <div data-status-toast class="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700" role="status">
-                <span>{{ session('status') }}</span>
-                <button type="button" data-dismiss-status class="grid size-7 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-100" aria-label="{{ __('Dismiss') }}">×</button>
-            </div>
-        @endif
-
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Total products') }}</p>
@@ -64,7 +57,7 @@
                 <label class="text-xs font-bold text-slate-600 md:col-span-2">{{ __('Description') }}<textarea class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5 font-normal" name="description" rows="4">{{ old('description') }}</textarea></label>
                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', '1'))> {{ __('Active') }}</label>
                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured'))> {{ __('Featured') }}</label>
-                @if ($errors->any())<p class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 md:col-span-2">{{ $errors->first() }}</p>@endif
+                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="requires_advance_payment" value="1" @checked(old('requires_advance_payment'))> {{ __('Requires advance payment') }}</label>
                 <div class="flex items-center justify-end gap-2 md:col-span-2">
                     <button type="button" data-close-details class="rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">{{ __('Cancel') }}</button>
                     <button class="rounded-xl bg-violet-700 px-5 py-3 text-sm font-bold text-white" type="submit" data-submit-label="{{ __('Create product') }}">{{ __('Create product') }}</button>
@@ -118,6 +111,7 @@
                             <p class="truncate font-bold text-slate-950">{{ $product->name }}</p>
                             <p class="mt-1 text-xs text-slate-500">{{ $product->category->name }} · SKU: {{ $product->sku ?: '—' }}</p>
                             @if ($product->is_featured)<span class="mt-2 inline-flex rounded-full bg-violet-50 px-2 py-1 text-[10px] font-bold text-violet-700">{{ __('Featured') }}</span>@endif
+                            @if ($product->requires_advance_payment)<span class="mt-2 inline-flex rounded-full bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800">{{ __('Requires advance payment') }}</span>@endif
                         </div>
                     </div>
                     <div>
@@ -158,6 +152,7 @@
                                 <textarea class="rounded-xl border border-slate-300 px-3 py-2 sm:col-span-2 lg:col-span-3" name="description" rows="4">{{ $product->description }}</textarea>
                                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" value="1" @checked($product->is_active)> {{ __('Active') }}</label>
                                 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_featured" value="1" @checked($product->is_featured)> {{ __('Featured') }}</label>
+                                <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="requires_advance_payment" value="1" @checked($product->requires_advance_payment)> {{ __('Requires advance payment') }}</label>
                                 <div class="flex items-center justify-end gap-2 sm:col-span-2 lg:col-span-3">
                                     <button type="button" data-close-edit class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50">{{ __('Cancel') }}</button>
                                     <button class="rounded-xl bg-violet-700 px-4 py-2 text-sm font-bold text-white" type="submit" data-submit-label="{{ __('Save changes') }}">{{ __('Save changes') }}</button>

@@ -9,12 +9,6 @@
         <p class="mt-3 text-slate-500">{{ __('আপনার পছন্দের টেক খুঁজে পেতে শুরু করুন।') }}</p>
     </div>
 
-    @if ($errors->any())
-        <div class="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700" role="alert">
-            {{ $errors->first() }}
-        </div>
-    @endif
-
     <form class="space-y-5" method="POST" action="{{ route('register.store') }}">
         @csrf
         <div>

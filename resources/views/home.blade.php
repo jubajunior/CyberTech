@@ -11,22 +11,6 @@
         <x-store-navigation />
 
         <main class="md:hidden pb-28" data-mobile-home>
-            @php
-                $heroImage = $featuredProducts[0]['image'] ?? 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=900&q=90';
-            @endphp
-
-            <section class="px-4 pt-4">
-                <div class="relative overflow-hidden rounded-[2.25rem] border border-violet-200 bg-violet-100 p-5 shadow-[0_18px_42px_-34px_rgba(76,29,149,.45)]">
-                    <div class="absolute -end-16 -top-20 size-52 rounded-full bg-white/55"></div>
-                    <div class="relative max-w-[62%]">
-                        <p class="text-xs font-bold uppercase tracking-[0.16em] text-violet-700">{{ __('New collection') }}</p>
-                        <h1 class="mt-3 text-3xl font-black leading-tight text-slate-950">{{ __('Your next tech, at your door.') }}</h1>
-                        <a class="mt-5 inline-flex rounded-xl bg-violet-700 px-4 py-3 text-sm font-bold text-white shadow-sm" href="#mobile-featured">{{ __('Shop now') }}</a>
-                    </div>
-                    <img class="absolute -end-14 bottom-[-1.5rem] h-52 w-52 rounded-full object-cover ring-8 ring-white/40" src="{{ $heroImage }}" alt="{{ __('Premium laptop setup') }}">
-                </div>
-            </section>
-
             <section class="px-4 pt-7" id="mobile-categories">
                 <div class="flex items-end justify-between gap-3">
                     <div>
@@ -115,42 +99,64 @@
                 </section>
             @endif
 
-            <x-collaboration-section :mobile="true" />
-            <x-testimonial-section :mobile="true" />
+            <x-collaboration-section :partners="$collaborators" :mobile="true" />
+            <x-testimonial-section :testimonials="$testimonials" :mobile="true" />
         </main>
 
         <main class="hidden md:block">
+            @if ($hero->is_active)
             <section class="hero-mesh overflow-hidden bg-[rgb(7,17,31)] text-white">
                 <div class="hero-ambient hero-ambient-one" aria-hidden="true"></div>
                 <div class="hero-ambient hero-ambient-two" aria-hidden="true"></div>
                 <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:py-18 lg:grid-cols-[1.05fr_.95fr] lg:px-8 lg:py-24">
                     <div class="reveal relative z-10">
-                        <span class="rgb-pulse inline-flex items-center gap-2 rounded-full border border-[rgb(57,226,255)]/35 bg-[rgb(7,17,31)]/75 px-4 py-2 text-xs font-bold text-[rgb(165,243,252)]"><span class="size-2 animate-pulse rounded-full bg-[rgb(57,226,255)]"></span>{{ __('নতুন কালেকশন ২০২৬') }}</span>
-                        <h1 class="mt-6 max-w-2xl text-4xl font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-[4.25rem]">{{ __('আপনার পরের টেক') }} <span class="rgb-text">{{ __('এখানেই।') }}</span></h1>
-                        <p class="mt-6 max-w-xl text-base leading-7 text-[rgb(226,232,240)] sm:text-lg">{{ __('ল্যাপটপ, স্মার্টফোন ও গেমিং gear-এর বিশ্বস্ত নির্বাচনে পছন্দ করুন দারুণ অফার।') }}</p>
-                        <div class="mt-8 flex flex-wrap gap-3">
-                            <a class="rgb-spectrum group inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white transition hover:-translate-y-1 hover:brightness-110" href="#featured">{{ __('কেনাকাটা শুরু করুন') }} <span class="transition group-hover:translate-x-1" aria-hidden="true">→</span></a>
-                            <a class="rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-sm font-bold backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/10" href="#offers">{{ __('আজকের অফার') }}</a>
-                        </div>
-                        <div class="mt-9 grid max-w-lg grid-cols-3 gap-3 border-t border-white/10 pt-5">
-                            <div><strong class="block text-xl text-[rgb(255,255,255)]">315+</strong><span class="text-xs text-[rgb(203,213,225)]">{{ __('পণ্য') }}</span></div>
-                            <div><strong class="block text-xl text-[rgb(255,255,255)]">4.9★</strong><span class="text-xs text-[rgb(203,213,225)]">{{ __('কাস্টমার রেটিং') }}</span></div>
-                            <div><strong class="block text-xl text-[rgb(255,255,255)]">24/7</strong><span class="text-xs text-[rgb(203,213,225)]">{{ __('সাপোর্ট') }}</span></div>
-                        </div>
+                        <span class="rgb-pulse inline-flex items-center gap-2 rounded-full border border-[rgb(57,226,255)]/35 bg-[rgb(7,17,31)]/75 px-4 py-2 text-xs font-bold text-[rgb(165,243,252)]"><span class="size-2 animate-pulse rounded-full bg-[rgb(57,226,255)]"></span>{{ $hero->translated('eyebrow') }}</span>
+                        <h1 class="mt-6 max-w-2xl text-4xl font-extrabold leading-[1.04] tracking-[-0.035em] sm:text-5xl lg:text-[4.25rem]">{{ $hero->translated('heading') }} <span class="rgb-text">{{ $hero->translated('highlighted_heading') }}</span></h1>
+                        <p class="mt-6 max-w-xl text-base leading-7 text-[rgb(226,232,240)] sm:text-lg">{{ $hero->translated('description') }}</p>
+                        @if ($heroActions->isNotEmpty())
+                            <div class="mt-8 flex flex-wrap gap-3">
+                                @foreach ($heroActions as $action)
+                                    <a @class([
+                                        'group inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold text-white transition',
+                                        'rgb-spectrum hover:-translate-y-1 hover:brightness-110' => $action->style === 'primary',
+                                        'border border-white/20 bg-white/5 backdrop-blur hover:-translate-y-0.5 hover:bg-white/10' => $action->style === 'secondary',
+                                    ]) href="{{ $action->href }}">
+                                        {{ $action->translated('label') }}
+                                        @if ($action->style === 'primary')
+                                            <span class="transition group-hover:translate-x-1" aria-hidden="true">→</span>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
+                        @if ($heroMetrics->isNotEmpty())
+                            <div class="mt-9 grid max-w-lg grid-cols-3 gap-3 border-t border-white/10 pt-5">
+                                @foreach ($heroMetrics as $metric)
+                                    <div><strong class="block text-xl text-[rgb(255,255,255)]">{{ $metric->translated('value') }}</strong><span class="text-xs text-[rgb(203,213,225)]">{{ $metric->translated('label') }}</span></div>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                     <div class="reveal reveal-delay-2 relative">
                         <div class="hero-glow absolute inset-12 rounded-full bg-[rgba(124,58,237,0.32)] blur-3xl"></div>
                         <div class="hero-orbit relative" data-hero-orbit>
                             <div class="rgb-edge absolute -inset-3 rounded-[2.25rem]"></div>
-                            <img class="relative mx-auto max-h-[430px] w-full rounded-[2rem] object-cover shadow-[0_35px_90px_-35px_rgba(139,92,246,0.65)] ring-1 ring-white/10" src="https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=1200&q=90" alt="{{ __('Premium laptop setup') }}">
-                            <div class="absolute -start-3 bottom-8 rounded-2xl border border-white/15 bg-slate-950/85 px-4 py-3 shadow-xl backdrop-blur">
-                                <p class="text-xs text-[rgb(203,213,225)]">{{ __('আজকের ডিল') }}</p>
-                                <p class="mt-1 font-black text-[rgb(144,255,190)]">-20% OFF</p>
-                            </div>
+                            <img class="relative mx-auto max-h-[430px] w-full rounded-[2rem] object-cover shadow-[0_35px_90px_-35px_rgba(139,92,246,0.65)] ring-1 ring-white/10" src="{{ $hero->image_url }}" alt="{{ $hero->translated('image_alt') }}">
+                            @if ($hero->translated('offer_label') || $hero->translated('offer_text'))
+                                <div class="absolute -start-3 bottom-8 rounded-2xl border border-white/15 bg-slate-950/85 px-4 py-3 shadow-xl backdrop-blur">
+                                    @if ($hero->translated('offer_label'))
+                                        <p class="text-xs text-[rgb(203,213,225)]">{{ $hero->translated('offer_label') }}</p>
+                                    @endif
+                                    @if ($hero->translated('offer_text'))
+                                        <p class="mt-1 font-black text-[rgb(144,255,190)]">{{ $hero->translated('offer_text') }}</p>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
                     </div>
                 </div>
             </section>
+            @endif
 
             <section class="border-b border-slate-200 bg-[#f8fafc]" id="categories">
                 <div class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-slate-200 sm:grid-cols-3 lg:grid-cols-4">
@@ -257,8 +263,8 @@
                 </div>
             </section>
 
-            <x-collaboration-section />
-            <x-testimonial-section />
+            <x-collaboration-section :partners="$collaborators" />
+            <x-testimonial-section :testimonials="$testimonials" />
 
             <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
                 <div class="grid gap-4 md:grid-cols-3">
@@ -276,7 +282,6 @@
                 <div><h3 class="font-bold text-white">{{ __('সহায়তা') }}</h3><div class="mt-4 grid gap-3 text-sm"><a href="{{ route('shipping-policy') }}">{{ __('ডেলিভারি') }}</a><a href="{{ route('return-refund') }}">{{ __('রিটার্ন') }}</a><a href="{{ route('contact') }}">{{ __('যোগাযোগ') }}</a><a href="{{ route('faq') }}">{{ __('FAQ') }}</a></div></div>
                 <div><h3 class="font-bold text-white">{{ __('Legal') }}</h3><div class="mt-4 grid gap-3 text-sm"><a href="{{ route('privacy') }}">{{ __('Privacy') }}</a><a href="{{ route('terms') }}">{{ __('Terms') }}</a><a href="{{ route('about') }}">{{ __('About') }}</a></div></div>
                 <div><h3 class="font-bold text-white">{{ __('নিউজলেটার') }}</h3><p class="mt-4 text-sm text-slate-300">{{ __('নতুন পণ্য ও অফার সম্পর্কে জানুন।') }}</p>
-                    @if (session('newsletter_status'))<p class="mt-3 text-xs font-bold text-emerald-300">{{ session('newsletter_status') }}</p>@endif
                     <form class="mt-4 flex gap-2" action="{{ route('newsletter.store') }}" method="POST">
                         @csrf
                         <input class="min-w-0 flex-1 rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm" type="email" name="email" placeholder="{{ __('Email') }}" required>

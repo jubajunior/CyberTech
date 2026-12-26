@@ -68,6 +68,62 @@ class DashboardAccessTest extends TestCase
             ->assertSee('src="/img/cybertech-01.png"', false);
     }
 
+    public function test_super_admin_navigation_links_to_every_management_page(): void
+    {
+        $superAdmin = User::factory()->superAdmin()->create();
+
+        $response = $this->actingAs($superAdmin)->get(route('super-admin.dashboard'));
+
+        $response->assertOk();
+
+        foreach ([
+            'admin.orders.index',
+            'admin.payment-methods.index',
+            'admin.coupons.index',
+            'admin.reviews.index',
+            'admin.support.index',
+            'admin.newsletters.index',
+            'admin.settings.edit',
+            'admin.faqs.index',
+            'admin.collaborators.index',
+            'admin.testimonials.index',
+            'admin.home-hero.index',
+            'admin.categories.index',
+            'admin.products.index',
+            'admin.reports.index',
+            'profile.edit',
+        ] as $routeName) {
+            $response->assertSee('href="'.route($routeName).'"', false);
+        }
+
+        $response
+            ->assertSeeInOrder([
+                'href="'.route('super-admin.dashboard').'#overview"',
+                'href="'.route('admin.orders.index').'"',
+                'href="'.route('admin.payment-methods.index').'"',
+                'href="'.route('super-admin.dashboard').'#inventory"',
+                'href="'.route('admin.categories.index').'"',
+                'href="'.route('admin.products.index').'"',
+                'href="'.route('admin.reports.index').'"',
+                'href="'.route('admin.collaborators.index').'"',
+                'href="'.route('admin.coupons.index').'"',
+                'href="'.route('admin.faqs.index').'"',
+                'href="'.route('admin.home-hero.index').'"',
+                'href="'.route('admin.newsletters.index').'"',
+                'href="'.route('admin.reviews.index').'"',
+                'href="'.route('admin.settings.edit').'"',
+                'href="'.route('admin.support.index').'"',
+                'href="'.route('admin.testimonials.index').'"',
+                'href="'.route('profile.edit').'"',
+            ])
+            ->assertSee('data-mobile-dashboard-navigation="true"', false)
+            ->assertSee('data-mobile-menu-drawer', false)
+            ->assertSee('data-mobile-dashboard-menu-link', false)
+            ->assertDontSee('data-mobile-nav', false)
+            ->assertDontSee('data-product-search', false)
+            ->assertDontSee('href="'.route('cart.index').'"', false);
+    }
+
     public function test_super_admin_dashboard_uses_arabic_and_right_to_left_direction(): void
     {
         $superAdmin = User::factory()->superAdmin()->create();

@@ -6,20 +6,32 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CollaborationPartnerController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\FaqController;
+use App\Http\Controllers\HomeHeroActionController;
+use App\Http\Controllers\HomeHeroController;
+use App\Http\Controllers\HomeHeroMetricController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\OrderManagementController;
+use App\Http\Controllers\PaymentMethodManagementController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReviewController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteSettingController;
 use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SupportRequestController;
+use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\WishlistController;
 use App\Models\Category;
+use App\Models\CollaborationPartner;
+use App\Models\HomeHero;
+use App\Models\HomeHeroAction;
+use App\Models\HomeHeroMetric;
 use App\Models\Product;
+use App\Models\Testimonial;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -72,7 +84,20 @@ Route::get('/', function () {
         ->limit(4)
         ->get();
 
-    return view('home', compact('categories', 'featuredProducts', 'newArrivals'));
+    $collaborators = CollaborationPartner::where('is_active', true)
+        ->orderBy('sort_order')
+        ->orderBy('id')
+        ->get();
+
+    $testimonials = Testimonial::where('is_active', true)
+        ->orderBy('sort_order')
+        ->orderBy('id')
+        ->get();
+    $hero = HomeHero::current();
+    $heroActions = HomeHeroAction::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+    $heroMetrics = HomeHeroMetric::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
+
+    return view('home', compact('categories', 'featuredProducts', 'newArrivals', 'collaborators', 'testimonials', 'hero', 'heroActions', 'heroMetrics'));
 })->name('home');
 
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
@@ -106,6 +131,8 @@ Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.c
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::post('/buy-now/{product:slug}', [CheckoutController::class, 'buyNow'])->name('checkout.buy-now');
 Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::get('/payment-methods/{paymentMethod}/qr-image', [PaymentMethodManagementController::class, 'qrImage'])
+    ->name('payment-methods.qr-image');
 
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])
@@ -120,6 +147,13 @@ Route::post('/language', [LanguageController::class, 'update'])->name('language.
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/address', [ProfileController::class, 'updateAddress'])->name('profile.address.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+});
 
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/customer/dashboard', CustomerDashboardController::class)
@@ -146,9 +180,19 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::patch('/super-admin/products/{product}/status', [ProductController::class, 'toggleStatus'])->name('admin.products.status');
     Route::patch('/super-admin/products/{product}/featured', [ProductController::class, 'toggleFeatured'])->name('admin.products.featured');
     Route::get('/super-admin/orders', [OrderManagementController::class, 'adminIndex'])->name('admin.orders.index');
+    Route::get('/super-admin/orders/export', [OrderManagementController::class, 'exportAdmin'])->name('admin.orders.export');
+    Route::get('/super-admin/orders/{order}/payment-proof', [OrderManagementController::class, 'downloadPaymentProof'])->name('admin.orders.payment-proof');
+    Route::get('/super-admin/orders/{order}/payment-proof/preview', [OrderManagementController::class, 'previewPaymentProof'])->name('admin.orders.payment-proof.preview');
+    Route::post('/super-admin/orders', [OrderManagementController::class, 'storeAdmin'])->name('admin.orders.store');
+    Route::put('/super-admin/orders/{order}', [OrderManagementController::class, 'updateAdmin'])->name('admin.orders.update');
     Route::patch('/super-admin/orders/{order}/status', [OrderManagementController::class, 'updateStatus'])->name('admin.orders.status');
     Route::patch('/super-admin/orders/{order}/payment-status', [OrderManagementController::class, 'updatePaymentStatus'])->name('admin.orders.payment-status');
     Route::patch('/super-admin/orders/{order}/shipment', [OrderManagementController::class, 'updateShipment'])->name('admin.orders.shipment');
+    Route::patch('/super-admin/orders/{order}/archive', [OrderManagementController::class, 'archive'])->name('admin.orders.archive');
+    Route::patch('/super-admin/orders/{order}/restore', [OrderManagementController::class, 'restore'])->name('admin.orders.restore');
+    Route::get('/super-admin/payment-methods', [PaymentMethodManagementController::class, 'index'])->name('admin.payment-methods.index');
+    Route::post('/super-admin/payment-methods', [PaymentMethodManagementController::class, 'store'])->name('admin.payment-methods.store');
+    Route::put('/super-admin/payment-methods/{paymentMethod}', [PaymentMethodManagementController::class, 'update'])->name('admin.payment-methods.update');
     Route::get('/super-admin/coupons', [CouponController::class, 'index'])->name('admin.coupons.index');
     Route::post('/super-admin/coupons', [CouponController::class, 'store'])->name('admin.coupons.store');
     Route::delete('/super-admin/coupons/{coupon}', [CouponController::class, 'destroy'])->name('admin.coupons.destroy');
@@ -165,4 +209,20 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/super-admin/faqs', [FaqController::class, 'store'])->name('admin.faqs.store');
     Route::put('/super-admin/faqs/{faq}', [FaqController::class, 'update'])->name('admin.faqs.update');
     Route::delete('/super-admin/faqs/{faq}', [FaqController::class, 'destroy'])->name('admin.faqs.destroy');
+    Route::get('/super-admin/collaborators', [CollaborationPartnerController::class, 'index'])->name('admin.collaborators.index');
+    Route::post('/super-admin/collaborators', [CollaborationPartnerController::class, 'store'])->name('admin.collaborators.store');
+    Route::put('/super-admin/collaborators/{collaborator}', [CollaborationPartnerController::class, 'update'])->name('admin.collaborators.update');
+    Route::delete('/super-admin/collaborators/{collaborator}', [CollaborationPartnerController::class, 'destroy'])->name('admin.collaborators.destroy');
+    Route::get('/super-admin/testimonials', [TestimonialController::class, 'index'])->name('admin.testimonials.index');
+    Route::post('/super-admin/testimonials', [TestimonialController::class, 'store'])->name('admin.testimonials.store');
+    Route::put('/super-admin/testimonials/{testimonial}', [TestimonialController::class, 'update'])->name('admin.testimonials.update');
+    Route::delete('/super-admin/testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('admin.testimonials.destroy');
+    Route::get('/super-admin/home-hero', [HomeHeroController::class, 'index'])->name('admin.home-hero.index');
+    Route::put('/super-admin/home-hero', [HomeHeroController::class, 'update'])->name('admin.home-hero.update');
+    Route::post('/super-admin/home-hero/actions', [HomeHeroActionController::class, 'store'])->name('admin.home-hero.actions.store');
+    Route::put('/super-admin/home-hero/actions/{action}', [HomeHeroActionController::class, 'update'])->name('admin.home-hero.actions.update');
+    Route::delete('/super-admin/home-hero/actions/{action}', [HomeHeroActionController::class, 'destroy'])->name('admin.home-hero.actions.destroy');
+    Route::post('/super-admin/home-hero/metrics', [HomeHeroMetricController::class, 'store'])->name('admin.home-hero.metrics.store');
+    Route::put('/super-admin/home-hero/metrics/{metric}', [HomeHeroMetricController::class, 'update'])->name('admin.home-hero.metrics.update');
+    Route::delete('/super-admin/home-hero/metrics/{metric}', [HomeHeroMetricController::class, 'destroy'])->name('admin.home-hero.metrics.destroy');
 });

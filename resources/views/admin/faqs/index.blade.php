@@ -10,10 +10,6 @@
             <p class="mt-2 text-sm text-slate-500">{{ __('Add, update or remove questions shown on the public FAQ page.') }}</p>
         </div>
 
-        @if (session('status'))
-            <p class="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-700">{{ session('status') }}</p>
-        @endif
-
         <form method="POST" action="{{ route('admin.faqs.store') }}" class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             @csrf
             <label class="text-sm font-bold text-slate-700">{{ __('Question') }}<input class="mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-3" name="question" value="{{ old('question') }}" required></label>
@@ -22,9 +18,6 @@
                 <label class="text-sm font-bold text-slate-700">{{ __('Sort order') }}<input class="mt-2 w-full rounded-xl border border-slate-300 px-3.5 py-3" name="sort_order" type="number" min="0" value="{{ old('sort_order', 0) }}" required></label>
                 <label class="flex items-center gap-2 self-end text-sm font-bold text-slate-700"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))> {{ __('Active') }}</label>
             </div>
-            @if ($errors->any())
-                <p class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ $errors->first() }}</p>
-            @endif
             <button class="justify-self-end rounded-xl bg-violet-700 px-5 py-3 text-sm font-bold text-white" type="submit">{{ __('Add FAQ') }}</button>
         </form>
 

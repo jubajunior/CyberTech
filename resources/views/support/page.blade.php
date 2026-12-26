@@ -16,10 +16,12 @@
     ])>
         <article @class([
             'rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10',
-            'max-w-5xl mx-auto' => request()->routeIs('faq'),
+            'max-w-5xl mx-auto border-0 bg-transparent p-0 shadow-none' => request()->routeIs('faq'),
         ])>
-            <p class="text-sm font-bold uppercase tracking-[0.16em] text-violet-700">CyberTech</p>
-            <h1 class="mt-2 text-3xl font-black sm:text-4xl">@yield('page_title')</h1>
+            @unless (request()->routeIs('faq'))
+                <p class="text-sm font-bold uppercase tracking-[0.16em] text-violet-700">CyberTech</p>
+                <h1 class="mt-2 text-3xl font-black sm:text-4xl">@yield('page_title')</h1>
+            @endunless
             <div @class([
                 'mt-8 leading-7 text-slate-600',
                 'space-y-6' => ! request()->routeIs('faq'),

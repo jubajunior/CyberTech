@@ -53,3 +53,4 @@
 </header>
 
 <x-mobile-store-navigation />
+<x-flash-toast />

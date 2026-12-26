@@ -10,7 +10,6 @@
     <x-store-navigation />
     <main class="mx-auto max-w-7xl px-4 py-10">
         <h1 class="text-3xl font-black">{{ __('Wishlist') }}</h1>
-        @if (session('status'))<p class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-700">{{ session('status') }}</p>@endif
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             @forelse ($items as $item)
                 @if ($item->product)

@@ -5,7 +5,6 @@
 @section('content')
     <main class="p-5 sm:p-8">
         <h1 class="text-2xl font-black">{{ __('Product reviews') }}</h1>
-        @if (session('status'))<p class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-700">{{ session('status') }}</p>@endif
         <div class="mt-6 space-y-3">
             @forelse ($reviews as $review)
                 <article class="rounded-2xl border border-slate-200 bg-white p-5">

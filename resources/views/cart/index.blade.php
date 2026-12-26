@@ -10,7 +10,6 @@
     <x-store-navigation />
     <main class="mx-auto max-w-6xl px-4 py-10">
         <h1 class="text-3xl font-black">{{ __('Your cart') }}</h1>
-        @if (session('status'))<p class="mt-4 rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-700">{{ session('status') }}</p>@endif
         @if ($cart === [])
             <div class="mt-8 rounded-2xl bg-white p-8 text-center"><p class="text-slate-500">{{ __('Your cart is empty.') }}</p><a class="mt-5 inline-flex rounded-xl bg-violet-700 px-5 py-3 font-bold text-white" href="{{ route('products.index') }}">{{ __('Browse products') }}</a></div>
         @else

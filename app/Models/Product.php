@@ -24,6 +24,7 @@ class Product extends Model
         'image_url',
         'is_active',
         'is_featured',
+        'requires_advance_payment',
     ];
 
     protected function casts(): array
@@ -33,6 +34,7 @@ class Product extends Model
             'compare_at_price' => 'decimal:2',
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
+            'requires_advance_payment' => 'boolean',
         ];
     }
 

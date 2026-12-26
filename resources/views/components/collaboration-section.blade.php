@@ -1,20 +1,6 @@
-@props(['mobile' => false])
+@props(['partners', 'mobile' => false])
 
-@php
-    $partners = [
-        ['name' => 'Northstar Labs', 'mark' => 'N', 'tone' => 'bg-violet-700', 'category' => 'Technology'],
-        ['name' => 'Apex Digital', 'mark' => 'A', 'tone' => 'bg-indigo-600', 'category' => 'Digital'],
-        ['name' => 'Nova Commerce', 'mark' => 'N', 'tone' => 'bg-fuchsia-600', 'category' => 'Commerce'],
-        ['name' => 'Vertex Solutions', 'mark' => 'V', 'tone' => 'bg-blue-600', 'category' => 'Solutions'],
-        ['name' => 'BrightPath', 'mark' => 'B', 'tone' => 'bg-amber-500', 'category' => 'Education'],
-        ['name' => 'Skyline Tech', 'mark' => 'S', 'tone' => 'bg-cyan-600', 'category' => 'Cloud'],
-        ['name' => 'GreenLeaf', 'mark' => 'G', 'tone' => 'bg-emerald-600', 'category' => 'Sustainability'],
-        ['name' => 'Orbit Systems', 'mark' => 'O', 'tone' => 'bg-rose-600', 'category' => 'Systems'],
-        ['name' => 'Quantum Works', 'mark' => 'Q', 'tone' => 'bg-slate-800', 'category' => 'Innovation'],
-        ['name' => 'Pulse Studio', 'mark' => 'P', 'tone' => 'bg-orange-600', 'category' => 'Creative'],
-    ];
-@endphp
-
+@if ($partners->isNotEmpty())
 <section @class([
     'mx-auto max-w-7xl',
     'px-4 pb-8 pt-7 md:hidden' => $mobile,
@@ -57,20 +43,24 @@
                                 'collaboration-logo-card group flex shrink-0 items-center rounded-2xl border border-white/15 bg-white/10 text-white backdrop-blur transition',
                                 'gap-3 px-3 py-3' => $mobile,
                                 'gap-4 px-5 py-4' => ! $mobile,
-                            ]) type="button" data-partner-card data-partner-name="{{ $partner['name'] }}" data-partner-mark="{{ $partner['mark'] }}" data-partner-category="{{ $partner['category'] }}" data-partner-tone="{{ $partner['tone'] }}">
-                                <span @class([
-                                    'grid shrink-0 place-items-center rounded-xl text-sm font-black text-white shadow-lg',
-                                    $partner['tone'],
-                                    'size-10' => $mobile,
-                                    'size-12' => ! $mobile,
-                                ])>{{ $partner['mark'] }}</span>
+                            ]) type="button" data-partner-card data-partner-name="{{ $partner->name }}" data-partner-mark="{{ $partner->mark }}" data-partner-category="{{ $partner->category }}" data-partner-tone="{{ $partner->color_class }}">
+                                @if ($partner->logo_url)
+                                    <img class="shrink-0 rounded-xl bg-white object-contain p-1 {{ $mobile ? 'size-10' : 'size-12' }}" src="{{ $partner->logo_url }}" alt="">
+                                @else
+                                    <span @class([
+                                        'grid shrink-0 place-items-center rounded-xl text-sm font-black text-white shadow-lg',
+                                        $partner->color_class,
+                                        'size-10' => $mobile,
+                                        'size-12' => ! $mobile,
+                                    ])>{{ $partner->mark }}</span>
+                                @endif
                                 <span class="min-w-0">
                                     <span @class([
                                         'block whitespace-nowrap font-black',
                                         'text-xs' => $mobile,
                                         'text-sm' => ! $mobile,
-                                    ])>{{ $partner['name'] }}</span>
-                                    <span class="mt-1 block text-[10px] font-semibold text-violet-200/70">{{ __('Demo partner') }}</span>
+                                    ])>{{ $partner->name }}</span>
+                                    <span class="mt-1 block text-[10px] font-semibold text-violet-200/70">{{ $partner->category }}</span>
                                 </span>
                             </button>
                         @endforeach
@@ -81,20 +71,24 @@
                                 'collaboration-logo-card flex shrink-0 items-center rounded-2xl border border-white/15 bg-white/10 text-white backdrop-blur',
                                 'gap-3 px-3 py-3' => $mobile,
                                 'gap-4 px-5 py-4' => ! $mobile,
-                            ]) type="button" tabindex="-1" aria-hidden="true" data-partner-card data-partner-name="{{ $partner['name'] }}" data-partner-mark="{{ $partner['mark'] }}" data-partner-category="{{ $partner['category'] }}" data-partner-tone="{{ $partner['tone'] }}">
-                                <span @class([
-                                    'grid shrink-0 place-items-center rounded-xl text-sm font-black text-white shadow-lg',
-                                    $partner['tone'],
-                                    'size-10' => $mobile,
-                                    'size-12' => ! $mobile,
-                                ])>{{ $partner['mark'] }}</span>
+                            ]) type="button" tabindex="-1" aria-hidden="true" data-partner-card data-partner-name="{{ $partner->name }}" data-partner-mark="{{ $partner->mark }}" data-partner-category="{{ $partner->category }}" data-partner-tone="{{ $partner->color_class }}">
+                                @if ($partner->logo_url)
+                                    <img class="shrink-0 rounded-xl bg-white object-contain p-1 {{ $mobile ? 'size-10' : 'size-12' }}" src="{{ $partner->logo_url }}" alt="">
+                                @else
+                                    <span @class([
+                                        'grid shrink-0 place-items-center rounded-xl text-sm font-black text-white shadow-lg',
+                                        $partner->color_class,
+                                        'size-10' => $mobile,
+                                        'size-12' => ! $mobile,
+                                    ])>{{ $partner->mark }}</span>
+                                @endif
                                 <span class="min-w-0">
                                     <span @class([
                                         'block whitespace-nowrap font-black',
                                         'text-xs' => $mobile,
                                         'text-sm' => ! $mobile,
-                                    ])>{{ $partner['name'] }}</span>
-                                    <span class="mt-1 block text-[10px] font-semibold text-violet-200/70">{{ __('Demo partner') }}</span>
+                                    ])>{{ $partner->name }}</span>
+                                    <span class="mt-1 block text-[10px] font-semibold text-violet-200/70">{{ $partner->category }}</span>
                                 </span>
                             </button>
                         @endforeach
@@ -105,3 +99,4 @@
         </div>
     </div>
 </section>
+@endif

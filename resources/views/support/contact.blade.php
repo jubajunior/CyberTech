@@ -25,8 +25,6 @@
             </a>
         @endif
     </div>
-    @if (session('status'))<p class="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-700">{{ session('status') }}</p>@endif
-    @if ($errors->any())<p class="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{{ $errors->first() }}</p>@endif
     <form method="POST" action="{{ route('contact.submit') }}" class="grid gap-4 rounded-2xl border border-slate-200 p-5">
         @csrf
         <label class="text-sm font-bold text-slate-950">{{ __('Name') }}<input class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2.5" name="name" value="{{ old('name') }}" required></label>

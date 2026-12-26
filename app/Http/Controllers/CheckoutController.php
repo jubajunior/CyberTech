@@ -5,16 +5,23 @@ namespace App\Http\Controllers;
 use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use RuntimeException;
 
 class CheckoutController extends Controller
 {
+    private const CASH_ON_DELIVERY_CODE = 'cod';
+
+    private const ADVANCE_PAYMENT_MESSAGE = 'Cash on delivery is unavailable because your cart contains an item that requires advance payment.';
+
     public function buyNow(Request $request, Product $product): RedirectResponse
     {
         $this->ensureGuestOrCustomer();
@@ -42,6 +49,7 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('status', 'Your cart is empty.');
         }
 
+        $requiresAdvancePayment = $this->cartRequiresAdvancePayment($cart);
         $coupon = app(CouponController::class)->forCode(session('coupon_code'));
         $subtotal = array_sum(array_column($cart, 'subtotal'));
         $couponController = app(CouponController::class);
@@ -60,11 +68,23 @@ class CheckoutController extends Controller
         }
         unset($division);
 
+        $paymentMethodsQuery = PaymentMethod::query()
+            ->with('qrImage:id,payment_method_id')
+            ->where('is_active', true);
+        if ($requiresAdvancePayment) {
+            $paymentMethodsQuery->where('code', '!=', self::CASH_ON_DELIVERY_CODE);
+        }
+
         return view('checkout.create', [
             'cart' => $cart,
             'coupon' => $coupon,
             'discount' => $discount,
             'locationOptions' => $locationOptions,
+            'paymentMethods' => $paymentMethodsQuery
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get(),
+            'requiresAdvancePayment' => $requiresAdvancePayment,
         ]);
     }
 
@@ -72,10 +92,26 @@ class CheckoutController extends Controller
     {
         $this->ensureGuestOrCustomer();
 
+        $cart = $this->cartItems();
+        $requiresAdvancePayment = $this->cartRequiresAdvancePayment($cart);
         $division = $request->string('division')->toString();
         $districts = config("bangladesh_locations.{$division}.districts", []);
         $district = $request->string('district')->toString();
         $upazilas = config("bangladesh_upazilas.{$district}", []);
+        $paymentMethod = PaymentMethod::query()
+            ->where('code', $request->input('payment_method'))
+            ->where('is_active', true)
+            ->first();
+        $paymentProofRules = $paymentMethod?->requires_proof
+            ? ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120']
+            : ['prohibited'];
+        $paymentMethodRules = [
+            'required',
+            Rule::exists('payment_methods', 'code')->where('is_active', true),
+        ];
+        if ($requiresAdvancePayment) {
+            $paymentMethodRules[] = Rule::notIn([self::CASH_ON_DELIVERY_CODE]);
+        }
 
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:100'],
@@ -84,13 +120,20 @@ class CheckoutController extends Controller
             'district' => ['required', 'string', Rule::in(array_keys($districts))],
             'area_name' => ['required', 'string', Rule::in($upazilas)],
             'house_street' => ['required', 'string', 'max:255'],
-            'payment_method' => [
-                'required',
-                Rule::in(['cod', 'bangla_qr', 'bank', 'bkash', 'nagad']),
-            ],
+            'payment_method' => $paymentMethodRules,
+            'payment_proof' => $paymentProofRules,
+        ], [
+            'payment_method.not_in' => __(self::ADVANCE_PAYMENT_MESSAGE),
         ]);
 
-        $cart = $this->cartItems();
+        $paymentProof = $validated['payment_proof'] ?? null;
+        unset($validated['payment_proof']);
+        $paymentProofData = $paymentProof?->get();
+        $paymentProofMimeType = $paymentProof?->getMimeType();
+        if ($paymentProof !== null && (! is_string($paymentProofData) || ! is_string($paymentProofMimeType))) {
+            throw new RuntimeException('Unable to read the payment proof image.');
+        }
+
         if ($cart === []) {
             return redirect()->route('cart.index')->with('status', 'Your cart is empty.');
         }
@@ -106,7 +149,6 @@ class CheckoutController extends Controller
             $coupon = null;
             $request->session()->forget('coupon_code');
         }
-        $discount = $coupon ? $couponController->discount($coupon, (float) $subtotal) : 0;
         $shippingAddress = implode(', ', [
             $validated['house_street'],
             $validated['area_name'],
@@ -114,7 +156,44 @@ class CheckoutController extends Controller
             $validated['division'],
         ]);
 
-        $order = DB::transaction(function () use ($validated, $shippingAddress, $cart, $subtotal, $shipping, $discount, $coupon, $request) {
+        $order = DB::transaction(function () use (
+            $validated,
+            $shippingAddress,
+            $cart,
+            $shipping,
+            $coupon,
+            $couponController,
+            $request,
+            $paymentProofData,
+            $paymentProofMimeType,
+        ): Order {
+            $lockedProducts = Product::query()
+                ->whereKey(array_map(fn (array $item): int => $item['product']->id, $cart))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            foreach ($cart as $item) {
+                $lockedProduct = $lockedProducts->get($item['product']->id);
+                abort_if($lockedProduct === null || $item['quantity'] > $lockedProduct->stock, 422, 'An item in your cart has insufficient stock.');
+            }
+            if (
+                $validated['payment_method'] === self::CASH_ON_DELIVERY_CODE
+                && $lockedProducts->contains(fn (Product $product): bool => $product->requires_advance_payment)
+            ) {
+                throw ValidationException::withMessages([
+                    'payment_method' => __(self::ADVANCE_PAYMENT_MESSAGE),
+                ]);
+            }
+
+            $subtotal = array_sum(array_map(
+                fn (array $item): float => (float) $lockedProducts->get($item['product']->id)->price * $item['quantity'],
+                $cart,
+            ));
+            $validCoupon = $coupon && $couponController->isValid($coupon, $subtotal) ? $coupon : null;
+            $discount = $validCoupon ? $couponController->discount($validCoupon, $subtotal) : 0;
+
             $order = Order::create([
                 ...$validated,
                 'customer_email' => null,
@@ -125,24 +204,32 @@ class CheckoutController extends Controller
                 'payment_status' => 'pending',
                 'subtotal' => $subtotal,
                 'shipping' => $shipping,
-                'coupon_code' => $coupon?->code,
+                'coupon_code' => $validCoupon?->code,
                 'discount' => $discount,
                 'total' => max(0, $subtotal - $discount) + $shipping,
             ]);
 
+            if ($paymentProofData !== null && $paymentProofMimeType !== null) {
+                $order->paymentProof()->create([
+                    'mime_type' => $paymentProofMimeType,
+                    'file_data' => $paymentProofData,
+                ]);
+            }
+
             foreach ($cart as $item) {
+                $lockedProduct = $lockedProducts->get($item['product']->id);
                 OrderItem::create([
                     'order_id' => $order->id,
-                    'product_id' => $item['product']->id,
-                    'product_name' => $item['product']->name,
-                    'unit_price' => $item['product']->price,
+                    'product_id' => $lockedProduct->id,
+                    'product_name' => $lockedProduct->name,
+                    'unit_price' => $lockedProduct->price,
                     'quantity' => $item['quantity'],
-                    'subtotal' => $item['subtotal'],
+                    'subtotal' => (float) $lockedProduct->price * $item['quantity'],
                 ]);
-                $item['product']->decrement('stock', $item['quantity']);
+                $lockedProduct->decrement('stock', $item['quantity']);
             }
-            if ($coupon) {
-                $coupon->increment('used_count');
+            if ($validCoupon) {
+                $validCoupon->increment('used_count');
             }
 
             return $order;
@@ -160,7 +247,9 @@ class CheckoutController extends Controller
         $ownsOrder = auth()->check() && (int) auth()->id() === (int) $order->user_id;
         abort_unless($ownsOrder || session('checkout_order_id') === $order->id, 404);
 
-        return view('checkout.success', ['order' => $order->load('items')]);
+        $order->load('items')->loadCount('paymentProof');
+
+        return view('checkout.success', ['order' => $order]);
     }
 
     private function cartItems(): array
@@ -173,6 +262,17 @@ class CheckoutController extends Controller
             'quantity' => (int) $cart[$product->id],
             'subtotal' => (float) $product->price * (int) $cart[$product->id],
         ])->values()->all();
+    }
+
+    private function cartRequiresAdvancePayment(array $cart): bool
+    {
+        foreach ($cart as $item) {
+            if ($item['product']->requires_advance_payment) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function ensureGuestOrCustomer(): void

@@ -6,23 +6,28 @@
         ? [
             ['label' => __('ওভারভিউ'), 'icon' => '◫', 'href' => route('super-admin.dashboard').'#overview'],
             ['label' => __('Orders'), 'icon' => '↗', 'href' => route('admin.orders.index')],
-            ['label' => __('Coupons'), 'icon' => '%', 'href' => route('admin.coupons.index')],
-            ['label' => __('Reviews'), 'icon' => '★', 'href' => route('admin.reviews.index')],
-            ['label' => __('Support'), 'icon' => '?', 'href' => route('admin.support.index')],
-            ['label' => __('Newsletter'), 'icon' => '@', 'href' => route('admin.newsletters.index')],
-            ['label' => __('Settings'), 'icon' => '⚙', 'href' => route('admin.settings.edit')],
-            ['label' => __('FAQ'), 'icon' => '?', 'href' => route('admin.faqs.index')],
+            ['label' => __('Payment methods'), 'icon' => '৳', 'href' => route('admin.payment-methods.index')],
             ['label' => __('ইনভেন্টরি'), 'icon' => '▦', 'href' => route('super-admin.dashboard').'#inventory'],
             ['label' => __('Categories'), 'icon' => '▧', 'href' => route('admin.categories.index')],
             ['label' => __('Products'), 'icon' => '▣', 'href' => route('admin.products.index')],
-            ['label' => __('রিপোর্ট'), 'icon' => '▥', 'href' => route('super-admin.dashboard').'#reports'],
+            ['label' => __('রিপোর্ট'), 'icon' => '▥', 'href' => route('admin.reports.index')],
+            ['label' => __('Collaborators'), 'icon' => '✧', 'href' => route('admin.collaborators.index')],
+            ['label' => __('Coupons'), 'icon' => '%', 'href' => route('admin.coupons.index')],
+            ['label' => __('FAQ'), 'icon' => '?', 'href' => route('admin.faqs.index')],
+            ['label' => __('Homepage hero'), 'icon' => '✦', 'href' => route('admin.home-hero.index')],
+            ['label' => __('Newsletter'), 'icon' => '@', 'href' => route('admin.newsletters.index')],
+            ['label' => __('Reviews'), 'icon' => '★', 'href' => route('admin.reviews.index')],
+            ['label' => __('Settings'), 'icon' => '⚙', 'href' => route('admin.settings.edit')],
+            ['label' => __('Support'), 'icon' => '?', 'href' => route('admin.support.index')],
+            ['label' => __('Testimonials'), 'icon' => '❝', 'href' => route('admin.testimonials.index')],
+            ['label' => __('My profile'), 'icon' => '◉', 'href' => route('profile.edit')],
         ]
         : [
             ['label' => __('ওভারভিউ'), 'icon' => '◫', 'href' => '#overview'],
             ['label' => __('আমার অর্ডার'), 'icon' => '▤', 'href' => '#orders'],
             ['label' => __('Order tracking'), 'icon' => '⌖', 'href' => route('orders.index')],
             ['label' => __('আপনার জন্য'), 'icon' => '♡', 'href' => '#recommendations'],
-            ['label' => __('অ্যাকাউন্ট'), 'icon' => '◉', 'href' => '#account'],
+            ['label' => __('My profile'), 'icon' => '◉', 'href' => route('profile.edit')],
         ];
 @endphp
 
@@ -37,7 +42,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body data-dashboard-area="{{ $area }}" class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
-            <x-mobile-store-navigation :compact="true" />
+        <x-mobile-store-navigation
+            :compact="true"
+            :dashboard-navigation="$navigation"
+            :dashboard-admin="$isAdmin"
+        />
+        <x-flash-toast />
 
         <aside data-desktop-sidebar class="fixed inset-y-0 start-0 z-30 hidden w-64 flex-col border-e border-slate-200 bg-white transition-[width] duration-300 lg:flex">
             <a class="flex h-20 items-center border-b border-slate-100 px-7" data-sidebar-expanded href="{{ route($isAdmin ? 'super-admin.dashboard' : 'customer.dashboard') }}">
