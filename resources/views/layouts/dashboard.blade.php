@@ -12,6 +12,7 @@
             ['label' => __('Products'), 'icon' => '▣', 'href' => route('admin.products.index')],
             ['label' => __('রিপোর্ট'), 'icon' => '▥', 'href' => route('admin.reports.index')],
             ['label' => __('Collaborators'), 'icon' => '✧', 'href' => route('admin.collaborators.index')],
+            ['label' => __('Soft services'), 'icon' => '◇', 'href' => route('admin.soft-services.index')],
             ['label' => __('Coupons'), 'icon' => '%', 'href' => route('admin.coupons.index')],
             ['label' => __('FAQ'), 'icon' => '?', 'href' => route('admin.faqs.index')],
             ['label' => __('Homepage hero'), 'icon' => '✦', 'href' => route('admin.home-hero.index')],

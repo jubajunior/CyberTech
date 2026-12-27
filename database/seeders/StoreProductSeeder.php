@@ -20,7 +20,7 @@ class StoreProductSeeder extends Seeder
             'Gaming' => 'Gaming consoles, mice, keyboards and setups.',
             'Audio' => 'Headphones, speakers and audio gear.',
             'Accessories' => 'Essential tech accessories.',
-            'Smart Home' => 'Smart devices for connected homes.',
+            'Digital Services' => 'Digital design, social media, and advertising services.',
             'Mouse' => 'Gaming and productivity mice.',
             'Keyboard' => 'Mechanical and wireless keyboards.',
         ];
@@ -38,6 +38,11 @@ class StoreProductSeeder extends Seeder
                 ],
             ));
         }
+
+        Category::where('slug', 'smart-home')->update([
+            'is_active' => false,
+            'updated_at' => now(),
+        ]);
 
         $products = [
             ['CyberBook Pro 14', 'Laptops', 'CBP14-001', 118000, 132000, 18, 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=85', true],

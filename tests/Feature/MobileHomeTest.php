@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use Database\Seeders\StoreProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -69,5 +70,47 @@ class MobileHomeTest extends TestCase
                 'Trusted partners & collaborators',
                 'Fast delivery',
             ]);
+    }
+
+    public function test_digital_services_category_links_to_services_and_smart_home_stays_hidden(): void
+    {
+        $smartHome = Category::create([
+            'name' => 'Smart Home',
+            'slug' => 'smart-home',
+            'is_active' => true,
+        ]);
+        $product = Product::create([
+            'category_id' => $smartHome->id,
+            'name' => 'Legacy Smart Home Lamp',
+            'slug' => 'legacy-smart-home-lamp',
+            'sku' => 'SH-001',
+            'price' => 1200,
+            'stock' => 2,
+            'is_active' => false,
+        ]);
+
+        $this->seed(StoreProductSeeder::class);
+
+        $this->assertDatabaseHas('categories', [
+            'slug' => 'digital-services',
+            'name' => 'Digital Services',
+            'is_active' => true,
+        ]);
+        $this->assertDatabaseHas('categories', [
+            'id' => $smartHome->id,
+            'is_active' => false,
+        ]);
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'category_id' => $smartHome->id,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeText('Digital Services')
+            ->assertSeeText('4 services')
+            ->assertDontSeeText('Smart Home')
+            ->assertSee('href="#mobile-soft-services"', false)
+            ->assertSee('href="#soft-services"', false);
     }
 }

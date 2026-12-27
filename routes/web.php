@@ -21,6 +21,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteSettingController;
+use App\Http\Controllers\SoftServiceController;
 use App\Http\Controllers\SuperAdminDashboardController;
 use App\Http\Controllers\SupportRequestController;
 use App\Http\Controllers\TestimonialController;
@@ -31,22 +32,30 @@ use App\Models\HomeHero;
 use App\Models\HomeHeroAction;
 use App\Models\HomeHeroMetric;
 use App\Models\Product;
+use App\Models\SoftService;
 use App\Models\Testimonial;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $categories = Category::where('is_active', true)
-        ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
+    $services = SoftService::where('is_active', true)
         ->orderBy('sort_order')
-        ->get()
-        ->map(function (Category $category) {
+        ->orderBy('id')
+        ->get();
+
+    $categoriesQuery = Category::where('is_active', true)
+        ->withCount(['products' => fn ($query) => $query->where('is_active', true)])
+        ->when($services->isEmpty(), fn ($query) => $query->where('slug', '!=', 'digital-services'))
+        ->orderBy('sort_order');
+
+    $categories = $categoriesQuery->get()
+        ->map(function (Category $category) use ($services) {
             $icons = [
                 'laptops' => 'laptop',
                 'smartphones' => 'phone',
                 'gaming' => 'gaming',
                 'audio' => 'audio',
                 'accessories' => 'keyboard',
-                'smart-home' => 'home',
+                'digital-services' => 'headset',
                 'mouse' => 'gaming',
                 'keyboard' => 'keyboard',
             ];
@@ -55,7 +64,10 @@ Route::get('/', function () {
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'icon' => $icons[$category->slug] ?? 'home',
-                'count' => __(':count products', ['count' => $category->products_count]),
+                'count' => $category->slug === 'digital-services'
+                    ? __(':count services', ['count' => $services->count()])
+                    : __(':count products', ['count' => $category->products_count]),
+                'is_service' => $category->slug === 'digital-services',
             ];
         })
         ->all();
@@ -97,7 +109,7 @@ Route::get('/', function () {
     $heroActions = HomeHeroAction::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
     $heroMetrics = HomeHeroMetric::where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
 
-    return view('home', compact('categories', 'featuredProducts', 'newArrivals', 'collaborators', 'testimonials', 'hero', 'heroActions', 'heroMetrics'));
+    return view('home', compact('categories', 'featuredProducts', 'newArrivals', 'collaborators', 'testimonials', 'services', 'hero', 'heroActions', 'heroMetrics'));
 })->name('home');
 
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
@@ -213,6 +225,10 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/super-admin/collaborators', [CollaborationPartnerController::class, 'store'])->name('admin.collaborators.store');
     Route::put('/super-admin/collaborators/{collaborator}', [CollaborationPartnerController::class, 'update'])->name('admin.collaborators.update');
     Route::delete('/super-admin/collaborators/{collaborator}', [CollaborationPartnerController::class, 'destroy'])->name('admin.collaborators.destroy');
+    Route::get('/super-admin/soft-services', [SoftServiceController::class, 'index'])->name('admin.soft-services.index');
+    Route::post('/super-admin/soft-services', [SoftServiceController::class, 'store'])->name('admin.soft-services.store');
+    Route::put('/super-admin/soft-services/{softService}', [SoftServiceController::class, 'update'])->name('admin.soft-services.update');
+    Route::delete('/super-admin/soft-services/{softService}', [SoftServiceController::class, 'destroy'])->name('admin.soft-services.destroy');
     Route::get('/super-admin/testimonials', [TestimonialController::class, 'index'])->name('admin.testimonials.index');
     Route::post('/super-admin/testimonials', [TestimonialController::class, 'store'])->name('admin.testimonials.store');
     Route::put('/super-admin/testimonials/{testimonial}', [TestimonialController::class, 'update'])->name('admin.testimonials.update');

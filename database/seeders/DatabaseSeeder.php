@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             StoreProductSeeder::class,
             PaymentMethodSeeder::class,
+            SoftServiceSeeder::class,
         ]);
     }
 }

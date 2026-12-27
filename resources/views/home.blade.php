@@ -21,7 +21,7 @@
                 </div>
                 <div class="mt-4 flex gap-3 overflow-x-auto pb-2">
                     @foreach ($categories as $category)
-                        <a class="shrink-0 rounded-2xl border border-violet-200 bg-white px-3 py-3 text-center shadow-[0_10px_24px_-20px_rgba(76,29,149,.55)]" href="{{ route('categories.show', $category['slug']) }}">
+                        <a class="shrink-0 rounded-2xl border border-violet-200 bg-white px-3 py-3 text-center shadow-[0_10px_24px_-20px_rgba(76,29,149,.55)]" href="{{ $category['is_service'] ? '#mobile-soft-services' : route('categories.show', $category['slug']) }}">
                             <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-violet-50 text-violet-700">
                                 <x-home-icon :name="$category['icon']" class="size-6" />
                             </span>
@@ -30,6 +30,8 @@
                     @endforeach
                 </div>
             </section>
+
+            <x-soft-service-section :services="$services" :mobile="true" />
 
             <section class="px-4 pt-7" id="mobile-featured">
                 <div class="flex items-end justify-between gap-3">
@@ -161,7 +163,7 @@
             <section class="border-b border-slate-200 bg-[#f8fafc]" id="categories">
                 <div class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-slate-200 sm:grid-cols-3 lg:grid-cols-4">
                     @foreach ($categories as $index => $category)
-                        <a class="reveal group bg-white px-3 py-4 text-center transition hover:bg-violet-50 sm:px-4 sm:py-5" style="transition-delay: {{ $index * 45 }}ms" href="{{ route('categories.show', $category['slug']) }}">
+                        <a class="reveal group bg-white px-3 py-4 text-center transition hover:bg-violet-50 sm:px-4 sm:py-5" style="transition-delay: {{ $index * 45 }}ms" href="{{ $category['is_service'] ? '#soft-services' : route('categories.show', $category['slug']) }}">
                             <span class="mx-auto grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-700 transition duration-300 group-hover:-translate-y-1 group-hover:rotate-3 group-hover:bg-violet-100 group-hover:text-violet-700 sm:size-12">
                                 <x-home-icon :name="$category['icon']" class="size-6" />
                             </span>
@@ -171,6 +173,8 @@
                     @endforeach
                 </div>
             </section>
+
+            <x-soft-service-section :services="$services" />
 
             <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20" id="featured">
                 <div class="reveal flex items-end justify-between gap-4">
