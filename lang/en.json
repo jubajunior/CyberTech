@@ -378,6 +378,7 @@
     "Require payment proof": "Require payment proof",
     "Active at checkout": "Active at checkout",
     "Configured methods": "Configured methods",
+    "Edit": "Edit",
     "Payment codes remain stable so past orders keep their original method.": "Payment codes remain stable so past orders keep their original method.",
     "Remove QR image": "Remove QR image",
     "Replace QR image": "Replace QR image",

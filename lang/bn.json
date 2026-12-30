@@ -385,6 +385,7 @@
     "Require payment proof": "পেমেন্টের প্রমাণ আবশ্যক",
     "Active at checkout": "চেকআউটে সক্রিয়",
     "Configured methods": "কনফিগার করা পদ্ধতি",
+    "Edit": "সম্পাদনা করুন",
     "Payment codes remain stable so past orders keep their original method.": "পুরোনো অর্ডারে আগের পেমেন্ট পদ্ধতি দেখানোর জন্য পদ্ধতির কোড অপরিবর্তিত থাকে।",
     "Remove QR image": "QR ছবি সরান",
     "Replace QR image": "QR ছবি বদলান",
