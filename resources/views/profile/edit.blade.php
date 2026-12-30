@@ -15,7 +15,7 @@
     <div class="mx-auto max-w-4xl space-y-6">
         <div>
             <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ __('Account') }}</p>
-            <h1 class="mt-1 text-3xl font-black text-slate-950">{{ __('Profile settings') }}</h1>
+            <h1 class="mt-1  font-black text-slate-950">{{ __('Profile settings') }}</h1>
             <p class="mt-2 text-sm text-slate-500">{{ __('Manage your account details and password.') }}</p>
         </div>
 

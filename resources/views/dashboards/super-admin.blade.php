@@ -7,7 +7,7 @@
     <section class="mb-8 scroll-mt-24 flex flex-col justify-between gap-5 sm:flex-row sm:items-end" id="overview">
         <div>
             <p class="mb-2 text-sm font-semibold text-violet-600">{{ __('সিস্টেম সংক্ষিপ্তসার · ২১ ডিসেম্বর, ২০২৬') }}</p>
-            <h1 class="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{{ __('স্টোর ওভারভিউ') }}</h1>
+            <h1 class="text-2xl font-black tracking-tight text-slate-950 ">{{ __('স্টোর ওভারভিউ') }}</h1>
             <p class="mt-2 text-sm text-slate-500">{{ __('CyberTech স্টোরের সামগ্রিক পারফরম্যান্স এক নজরে দেখুন।') }}</p>
         </div>
         <a class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-700 sm:self-auto" href="{{ route('admin.reports.index') }}">

@@ -11,6 +11,19 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_auth_pages_use_the_redesigned_auth_layout(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('data-auth-form', false)
+            ->assertSee('data-password-toggle', false);
+
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('data-password-strength', false)
+            ->assertSee('data-password-confirm', false);
+    }
+
     public function test_customer_registration_creates_customer_even_if_admin_role_is_requested(): void
     {
         $this->post(route('register.store'), [

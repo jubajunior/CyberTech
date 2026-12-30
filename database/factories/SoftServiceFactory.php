@@ -19,6 +19,7 @@ class SoftServiceFactory extends Factory
     {
         return [
             'title' => $this->faker->sentence(3),
+            'slug' => $this->faker->unique()->slug(),
             'description' => $this->faker->paragraph(),
             'price' => $this->faker->randomFloat(2, 100, 10000),
             'sort_order' => $this->faker->numberBetween(0, 100),

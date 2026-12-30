@@ -21,7 +21,7 @@
                 </div>
                 <div class="mt-4 flex gap-3 overflow-x-auto pb-2">
                     @foreach ($categories as $category)
-                        <a class="shrink-0 rounded-2xl border border-violet-200 bg-white px-3 py-3 text-center shadow-[0_10px_24px_-20px_rgba(76,29,149,.55)]" href="{{ $category['is_service'] ? '#mobile-soft-services' : route('categories.show', $category['slug']) }}">
+                        <a class="shrink-0 rounded-2xl border border-violet-200 bg-white px-3 py-3 text-center shadow-[0_10px_24px_-20px_rgba(76,29,149,.55)]" href="{{ $category['is_service'] ? route('digital-services.index') : route('categories.show', $category['slug']) }}">
                             <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-violet-50 text-violet-700">
                                 <x-home-icon :name="$category['icon']" class="size-6" />
                             </span>
@@ -44,7 +44,7 @@
                 <div class="mt-4 grid grid-cols-2 gap-3">
                     @foreach ($featuredProducts as $product)
                         <article class="overflow-hidden rounded-[1.6rem] border border-violet-200 bg-white shadow-[0_12px_30px_-24px_rgba(76,29,149,.55)]">
-                            <a class="relative block aspect-square overflow-hidden bg-slate-100" href="{{ route('products.show', $product['slug']) }}">
+                            <a class="relative block aspect-video overflow-hidden bg-slate-100" href="{{ route('products.show', $product['slug']) }}">
                                 <img class="size-full object-cover" src="{{ $product['image'] }}" alt="{{ $product['name'] }}">
                                 <span class="absolute start-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-black text-violet-700 shadow-sm">{{ __($product['badge']) }}</span>
                             </a>
@@ -79,9 +79,11 @@
                             <article class="w-56 shrink-0 overflow-hidden rounded-[1.6rem] border border-violet-200 bg-white shadow-[0_12px_30px_-24px_rgba(76,29,149,.55)]">
                                 <a class="block" href="{{ route('products.show', $product) }}">
                                     @if ($product->image_url)
-                                        <img class="h-36 w-full object-cover" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                                        <div class="aspect-video overflow-hidden bg-slate-100">
+                                            <img class="size-full object-cover" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                                        </div>
                                     @else
-                                        <div class="grid h-36 place-items-center bg-slate-100 text-sm text-slate-400">{{ __('No image') }}</div>
+                                        <div class="grid aspect-video place-items-center bg-slate-100 text-sm text-slate-400">{{ __('No image') }}</div>
                                     @endif
                                 </a>
                                 <div class="p-3">
@@ -163,7 +165,7 @@
             <section class="border-b border-slate-200 bg-[#f8fafc]" id="categories">
                 <div class="mx-auto grid max-w-7xl grid-cols-2 gap-px bg-slate-200 sm:grid-cols-3 lg:grid-cols-4">
                     @foreach ($categories as $index => $category)
-                        <a class="reveal group bg-white px-3 py-4 text-center transition hover:bg-violet-50 sm:px-4 sm:py-5" style="transition-delay: {{ $index * 45 }}ms" href="{{ $category['is_service'] ? '#soft-services' : route('categories.show', $category['slug']) }}">
+                        <a class="reveal group bg-white px-3 py-4 text-center transition hover:bg-violet-50 sm:px-4 sm:py-5" style="transition-delay: {{ $index * 45 }}ms" href="{{ $category['is_service'] ? route('digital-services.index') : route('categories.show', $category['slug']) }}">
                             <span class="mx-auto grid size-11 place-items-center rounded-xl bg-slate-100 text-slate-700 transition duration-300 group-hover:-translate-y-1 group-hover:rotate-3 group-hover:bg-violet-100 group-hover:text-violet-700 sm:size-12">
                                 <x-home-icon :name="$category['icon']" class="size-6" />
                             </span>
@@ -179,8 +181,7 @@
             <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20" id="featured">
                 <div class="reveal flex items-end justify-between gap-4">
                     <div>
-                        <p class="text-sm font-bold uppercase tracking-[0.16em] text-violet-700">{{ __('জনপ্রিয় পণ্য') }}</p>
-                        <h2 class="mt-2 text-3xl font-extrabold tracking-[-0.025em] sm:text-4xl">{{ __('ফিচার্ড প্রোডাক্ট') }}</h2>
+                        <h2 class="font-extrabold tracking-[-0.025em] sm:text-4xl">{{ __('ফিচার্ড প্রোডাক্ট') }}</h2>
                     </div>
                     <a class="group shrink-0 text-sm font-bold text-slate-700 hover:text-violet-700" href="#featured">{{ __('সব দেখুন') }} <span class="inline-block transition group-hover:translate-x-1">→</span></a>
                 </div>
@@ -188,7 +189,7 @@
                 <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($featuredProducts as $index => $product)
                         <article class="reveal product-card group overflow-hidden rounded-2xl border border-slate-200 bg-white" style="transition-delay: {{ ($index % 3) * 90 }}ms">
-                            <div class="relative aspect-[4/3] overflow-hidden bg-slate-100">
+                            <div class="relative aspect-video overflow-hidden bg-slate-100">
                                 <a href="{{ route('products.show', $product['slug']) }}" aria-label="{{ $product['name'] }}">
                                     <img class="size-full object-cover transition duration-500 group-hover:scale-105" src="{{ $product['image'] }}" alt="{{ $product['name'] }}">
                                 </a>
@@ -221,8 +222,7 @@
                     <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
                         <div class="reveal flex items-end justify-between gap-4">
                             <div>
-                                <p class="text-sm font-bold uppercase tracking-[0.16em] text-violet-700">{{ __('নতুন এসেছে') }}</p>
-                                <h2 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">{{ __('নতুন অ্যারাইভাল') }}</h2>
+                                <h2 class="font-extrabold tracking-tight sm:text-4xl">{{ __('নতুন অ্যারাইভাল') }}</h2>
                             </div>
                             <a class="text-sm font-bold text-slate-700 hover:text-violet-700" href="{{ route('products.index') }}">{{ __('সব প্রোডাক্ট') }} →</a>
                         </div>
@@ -231,9 +231,11 @@
                                 <article class="reveal group overflow-hidden rounded-2xl border border-slate-200 bg-white" style="transition-delay: {{ $index * 70 }}ms">
                                     <a class="block" href="{{ route('products.show', $product) }}">
                                         @if ($product->image_url)
-                                            <img class="h-48 w-full object-cover transition duration-500 group-hover:scale-105" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                                            <div class="aspect-video overflow-hidden bg-slate-100">
+                                                <img class="size-full object-cover transition duration-500 group-hover:scale-105" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                                            </div>
                                         @else
-                                            <div class="grid h-48 place-items-center bg-slate-100 text-sm text-slate-400">{{ __('No image') }}</div>
+                                            <div class="grid aspect-video place-items-center bg-slate-100 text-sm text-slate-400">{{ __('No image') }}</div>
                                         @endif
                                     </a>
                                     <div class="p-4">
@@ -259,7 +261,7 @@
                 <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:px-8">
                     <div class="reveal text-white">
                         <p class="text-sm font-bold uppercase tracking-[0.14em] text-violet-100">{{ __('সাপ্তাহিক ডিল') }}</p>
-                        <h2 class="mt-3 text-3xl font-extrabold tracking-[-0.025em] sm:text-4xl">{{ __('গেমিং সেটআপে ২০% পর্যন্ত সাশ্রয়') }}</h2>
+                        <h2 class="mt-3  font-extrabold tracking-[-0.025em] sm:text-4xl">{{ __('গেমিং সেটআপে ২০% পর্যন্ত সাশ্রয়') }}</h2>
                         <p class="mt-4 max-w-lg leading-7 text-violet-50">{{ __('মাউস, কিবোর্ড ও হেডসেট—চয়ন করুন স্টাইলিশ গেমিং পারফরম্যান্স। অফার সীমিত সময়ের জন্য।') }}</p>
                         <a class="mt-7 inline-flex rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-800 shadow-lg transition hover:-translate-y-1" href="#featured">{{ __('ডিল দেখুন') }} →</a>
                     </div>

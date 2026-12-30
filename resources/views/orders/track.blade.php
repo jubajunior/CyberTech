@@ -30,7 +30,24 @@
             <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
                 <h2 class="font-black">{{ __('Items') }}</h2>
                 <div class="mt-4 divide-y divide-slate-100">
-                    @foreach ($order->items as $item)<div class="flex justify-between gap-4 py-3 text-sm"><span>{{ $item->quantity }}× {{ $item->product_name }}</span><strong>৳{{ number_format((float) $item->subtotal, 2) }}</strong></div>@endforeach
+                    @foreach ($order->items as $item)
+                        <div class="flex justify-between gap-4 py-3 text-sm">
+                            <div>
+                                <span>{{ $item->quantity }}× {{ $item->product_name }}</span>
+                                @foreach ($item->requirements as $requirement)
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        <strong>{{ $requirement->label }}:</strong>
+                                        @if ($requirement->file_path)
+                                            <a class="font-bold text-violet-700 underline" href="{{ route('order-requirements.download', ['order' => $order, 'requirement' => $requirement]) }}">{{ $requirement->value }}</a>
+                                        @else
+                                            {{ $requirement->value }}
+                                        @endif
+                                    </p>
+                                @endforeach
+                            </div>
+                            <strong>৳{{ number_format((float) $item->subtotal, 2) }}</strong>
+                        </div>
+                    @endforeach
                 </div>
                 <div class="mt-4 border-t border-slate-100 pt-4 flex justify-between"><strong>{{ __('Total') }}</strong><strong>৳{{ number_format((float) $order->total, 2) }}</strong></div>
                 <div class="mt-3 flex justify-between text-sm"><span>{{ __('Payment (:method)', ['method' => $order->paymentMethodLabel()]) }}</span><strong class="{{ $order->payment_status === 'paid' ? 'text-emerald-700' : 'text-amber-700' }}">{{ __(ucfirst($order->payment_status)) }}</strong></div>

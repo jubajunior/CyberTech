@@ -8,7 +8,7 @@
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ __('Store management') }}</p>
-                    <h1 class="mt-1 text-3xl font-black text-slate-950">{{ __('Orders') }}</h1>
+                    <h1 class="mt-1  font-black text-slate-950">{{ __('Orders') }}</h1>
                     <p class="mt-2 text-sm text-slate-500">{{ __('Manage customer details, order items, payments, shipping, and retained order records.') }}</p>
                 </div>
                 <a class="rounded-xl border border-violet-200 px-4 py-2.5 text-sm font-bold text-violet-700 hover:bg-violet-50" href="{{ route('admin.orders.export', $filters) }}">{{ __('Export filtered CSV') }}</a>
@@ -143,6 +143,40 @@
                                         >{{ __('Edit order :number', ['number' => $order->number]) }}</summary>
                                         <div class="space-y-5 border-t border-slate-100 p-4 sm:p-6">
                                             @include('admin.orders.form', ['order' => $order])
+
+                                            @php
+                                                $digitalItems = $order->items->whereNotNull('soft_service_id');
+                                            @endphp
+                                            @if ($digitalItems->isNotEmpty())
+                                                <details class="rounded-xl border border-violet-200 bg-violet-50/50 p-4" open>
+                                                    <summary class="cursor-pointer text-sm font-black text-violet-900">{{ __('Digital service requirements') }}</summary>
+                                                    <div class="mt-3 space-y-3">
+                                                        @foreach ($digitalItems as $digitalItem)
+                                                            <div class="rounded-xl border border-violet-100 bg-white p-3">
+                                                                <p class="text-sm font-black text-slate-950">{{ $digitalItem->product_name }}</p>
+                                                                @if ($digitalItem->requirements->isNotEmpty())
+                                                                    <dl class="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+                                                                        @foreach ($digitalItem->requirements as $requirement)
+                                                                            <div>
+                                                                                <dt class="text-xs font-bold text-slate-500">{{ $requirement->label }}</dt>
+                                                                                <dd class="mt-1 break-words text-slate-800">
+                                                                                    @if ($requirement->file_path)
+                                                                                        <a class="font-bold text-violet-700 underline" href="{{ route('order-requirements.download', ['order' => $order, 'requirement' => $requirement]) }}">{{ $requirement->value }}</a>
+                                                                                    @else
+                                                                                        {{ $requirement->value }}
+                                                                                    @endif
+                                                                                </dd>
+                                                                            </div>
+                                                                        @endforeach
+                                                                    </dl>
+                                                                @else
+                                                                    <p class="mt-2 text-xs text-slate-500">{{ __('No requirement values were submitted.') }}</p>
+                                                                @endif
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </details>
+                                            @endif
 
                                             @php
                                                 $removedItems = $order->allItems->whereNotNull('removed_at');

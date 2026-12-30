@@ -8,4 +8,8 @@
     @foreach ($products as $product)
         <url><loc>{{ route('products.show', $product) }}</loc><lastmod>{{ $product->updated_at->toAtomString() }}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
     @endforeach
+    <url><loc>{{ route('customer-stories.index') }}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+    @foreach ($customerStories as $customerStory)
+        <url><loc>{{ route('customer-stories.show', $customerStory) }}</loc><lastmod>{{ $customerStory->updated_at->toAtomString() }}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+    @endforeach
 </urlset>

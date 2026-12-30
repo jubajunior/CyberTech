@@ -52,6 +52,7 @@ class MobileHomeTest extends TestCase
             ->assertSeeText('Popular items')
             ->assertSeeText('New arrivals')
             ->assertSeeText('Trusted partners & collaborators')
+            ->assertDontSeeText('Collaboration')
             ->assertSeeText('What our partners say')
             ->assertSeeText('Dr. Tahmid Hasan')
             ->assertDontSeeText('Testimonials')
@@ -70,6 +71,17 @@ class MobileHomeTest extends TestCase
                 'Trusted partners & collaborators',
                 'Fast delivery',
             ]);
+    }
+
+    public function test_digital_services_link_appears_in_desktop_and_mobile_navigation(): void
+    {
+        $response = $this->get(route('products.index'));
+
+        $response->assertOk();
+        $this->assertSame(
+            2,
+            substr_count($response->getContent(), 'href="'.route('digital-services.index').'"'),
+        );
     }
 
     public function test_digital_services_category_links_to_services_and_smart_home_stays_hidden(): void
@@ -110,7 +122,6 @@ class MobileHomeTest extends TestCase
             ->assertSeeText('Digital Services')
             ->assertSeeText('4 services')
             ->assertDontSeeText('Smart Home')
-            ->assertSee('href="#mobile-soft-services"', false)
-            ->assertSee('href="#soft-services"', false);
+            ->assertSee('href="'.route('digital-services.index').'"', false);
     }
 }

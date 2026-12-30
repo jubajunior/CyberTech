@@ -735,12 +735,7 @@ const setupCheckoutDynamic = () => {
     const locale = document.documentElement.lang;
     const labelKey = locale === 'bn' ? 'label_bn' : 'label';
     const locationSelects = setupLocationSelects(checkoutForm, locationOptions, labelKey);
-
-    if (!locationSelects) {
-        return;
-    }
-
-    const { divisionSelect, districtSelect, upazilaSelect } = locationSelects;
+    const { divisionSelect, districtSelect, upazilaSelect } = locationSelects ?? {};
     const placeOrderButton = checkoutForm.querySelector('[data-place-order]');
     const progressStatus = document.querySelector('[data-checkout-status]');
     const progressNodes = document.querySelectorAll('[data-checkout-step-node]');
@@ -759,7 +754,7 @@ const setupCheckoutDynamic = () => {
     const paymentProofPreview = checkoutForm.querySelector('[data-payment-proof-preview]');
     let paymentProofPreviewUrl = null;
 
-    const selectedOptionText = (select) => select.options[select.selectedIndex]?.textContent.trim() ?? '';
+    const selectedOptionText = (select) => select?.options[select.selectedIndex]?.textContent.trim() ?? '';
 
     const fieldIsValid = (field) => {
         if (!field || field.disabled) {
@@ -798,9 +793,9 @@ const setupCheckoutDynamic = () => {
             districtSelect,
             upazilaSelect,
             checkoutForm.elements.house_street,
-        ];
+        ].filter(Boolean);
         const contactComplete = contactFields.every(fieldIsValid);
-        const addressComplete = addressFields.every(fieldIsValid);
+        const addressComplete = addressFields.length === 0 || addressFields.every(fieldIsValid);
         const paymentComplete = Boolean(selectedPayment)
             && (!requiresPaymentProof || Boolean(paymentProofInput?.files?.length));
         const ready = Boolean(selectedPayment) && checkoutForm.checkValidity();
@@ -855,7 +850,7 @@ const setupCheckoutDynamic = () => {
         }
 
         const addressParts = [
-            checkoutForm.elements.house_street.value.trim(),
+            checkoutForm.elements.house_street?.value.trim(),
             selectedOptionText(upazilaSelect),
             selectedOptionText(districtSelect),
             selectedOptionText(divisionSelect),
@@ -1025,6 +1020,89 @@ const setupCouponActions = () => {
 };
 
 setupCouponActions();
+
+const setupStoryCarousels = () => {
+    document.querySelectorAll('[data-story-carousel]').forEach((carousel) => {
+        const slides = [...carousel.querySelectorAll('[data-story-slide]')];
+
+        if (slides.length < 2) {
+            return;
+        }
+
+        const counter = carousel.querySelector('[data-story-slide-counter]');
+        const previousButton = carousel.querySelector('[data-story-prev]');
+        const nextButton = carousel.querySelector('[data-story-next]');
+        let activeIndex = slides.findIndex((slide) => !slide.hidden);
+        let pointerStart = null;
+        let wasSwiped = false;
+
+        if (activeIndex < 0) {
+            activeIndex = 0;
+        }
+
+        const showSlide = (index) => {
+            activeIndex = (index + slides.length) % slides.length;
+            slides.forEach((slide, slideIndex) => {
+                const isActive = slideIndex === activeIndex;
+                slide.hidden = !isActive;
+                slide.classList.toggle('block', isActive);
+                slide.classList.toggle('hidden', !isActive);
+            });
+
+            if (counter) {
+                counter.textContent = `${activeIndex + 1} / ${slides.length}`;
+            }
+        };
+
+        previousButton?.addEventListener('click', () => showSlide(activeIndex - 1));
+        nextButton?.addEventListener('click', () => showSlide(activeIndex + 1));
+
+        carousel.addEventListener('pointerdown', (event) => {
+            pointerStart = { x: event.clientX, y: event.clientY };
+            wasSwiped = false;
+        });
+        carousel.addEventListener('pointerup', (event) => {
+            if (!pointerStart) {
+                return;
+            }
+
+            const horizontalDistance = event.clientX - pointerStart.x;
+            const verticalDistance = event.clientY - pointerStart.y;
+            pointerStart = null;
+
+            if (Math.abs(horizontalDistance) < 48 || Math.abs(horizontalDistance) <= Math.abs(verticalDistance)) {
+                return;
+            }
+
+            wasSwiped = true;
+            showSlide(horizontalDistance > 0 ? activeIndex - 1 : activeIndex + 1);
+        });
+        carousel.addEventListener('pointercancel', () => {
+            pointerStart = null;
+        });
+        carousel.addEventListener('click', (event) => {
+            if (wasSwiped) {
+                event.preventDefault();
+                event.stopPropagation();
+                wasSwiped = false;
+            }
+        });
+
+        carousel.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                showSlide(activeIndex - 1);
+            } else if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                showSlide(activeIndex + 1);
+            }
+        });
+
+        showSlide(activeIndex);
+    });
+};
+
+setupStoryCarousels();
 
 const setupCollaborationShowcases = () => {
     document.querySelectorAll('[data-collaboration-showcase]').forEach((showcase) => {
@@ -1323,6 +1401,90 @@ const setupProductSearchSuggestions = () => {
 };
 
 setupProductSearchSuggestions();
+
+const setupAuthForms = () => {
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const input = button.closest('.relative')?.querySelector('[data-password-input]');
+            if (!input) {
+                return;
+            }
+
+            const showPassword = input.type === 'password';
+            input.type = showPassword ? 'text' : 'password';
+            button.setAttribute('aria-pressed', showPassword ? 'true' : 'false');
+            button.classList.toggle('bg-violet-50', showPassword);
+            button.classList.toggle('text-violet-700', showPassword);
+        });
+    });
+
+    document.querySelectorAll('[data-password-strength]').forEach((input) => {
+        const meter = input.closest('[data-auth-field]')?.querySelector('[data-password-meter]');
+        if (!meter) {
+            return;
+        }
+
+        input.addEventListener('input', () => {
+            const value = input.value;
+            let score = 0;
+            if (value.length >= 8) score++;
+            if (/[a-z]/.test(value) && /[A-Z]/.test(value)) score++;
+            if (/\d/.test(value)) score++;
+            if (/[^A-Za-z0-9]/.test(value)) score++;
+
+            const colors = ['bg-rose-400', 'bg-amber-400', 'bg-cyan-400', 'bg-emerald-400'];
+            meter.querySelectorAll('span').forEach((bar, index) => {
+                bar.classList.remove('bg-rose-400', 'bg-amber-400', 'bg-cyan-400', 'bg-emerald-400', 'bg-slate-200');
+                bar.classList.add(index < score ? colors[Math.max(0, score - 1)] : 'bg-slate-200');
+            });
+        });
+    });
+
+    document.querySelectorAll('[data-password-confirm]').forEach((confirmation) => {
+        const form = confirmation.closest('[data-auth-form]');
+        const password = form?.querySelector('[data-password-strength]');
+        const matchText = confirmation.closest('[data-auth-field]')?.querySelector('[data-password-match]');
+        if (!password || !matchText) {
+            return;
+        }
+
+        const updateMatch = () => {
+            if (!confirmation.value) {
+                matchText.classList.add('hidden');
+                return;
+            }
+
+            const matches = password.value === confirmation.value;
+            matchText.textContent = matches ? 'পাসওয়ার্ড মিলেছে ✓' : 'পাসওয়ার্ড মিলছে না';
+            matchText.className = `mt-2 text-xs font-bold ${matches ? 'text-emerald-600' : 'text-rose-600'}`;
+        };
+
+        password.addEventListener('input', updateMatch);
+        confirmation.addEventListener('input', updateMatch);
+    });
+
+    document.querySelectorAll('[data-auth-form]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            const button = form.querySelector('[data-auth-submit]');
+            const label = form.querySelector('[data-auth-submit-label]');
+            if (!button || !label) {
+                return;
+            }
+
+            button.disabled = true;
+            button.classList.add('cursor-wait', 'opacity-80');
+            label.innerHTML = '<svg class="size-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg> অপেক্ষা করুন...';
+        });
+
+        form.querySelectorAll('[data-auth-field] input').forEach((input) => {
+            input.addEventListener('input', () => {
+                input.closest('[data-auth-field]')?.classList.remove('auth-field-error');
+            });
+        });
+    });
+};
+
+setupAuthForms();
 
 const heroOrbit = document.querySelector('[data-hero-orbit]');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');

@@ -9,12 +9,18 @@
 <body class="bg-slate-50 font-sans text-slate-900">
     <x-store-navigation />
     <main class="mx-auto max-w-7xl px-4 py-10">
-        <h1 class="text-3xl font-black">{{ __('Wishlist') }}</h1>
+        <h1 class=" font-black">{{ __('Wishlist') }}</h1>
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             @forelse ($items as $item)
                 @if ($item->product)
                     <article class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                        @if ($item->product->image_url)<img class="h-52 w-full object-cover" src="{{ $item->product->image_url }}" alt="{{ $item->product->name }}">@else<div class="grid h-52 place-items-center bg-slate-100 text-slate-400">{{ __('No image') }}</div>@endif
+                        <div class="aspect-video overflow-hidden bg-slate-100">
+                            @if ($item->product->image_url)
+                                <img class="size-full object-cover" src="{{ $item->product->image_url }}" alt="{{ $item->product->name }}">
+                            @else
+                                <div class="grid size-full place-items-center text-slate-400">{{ __('No image') }}</div>
+                            @endif
+                        </div>
                         <div class="p-4">
                             <a class="font-bold" href="{{ route('products.show', $item->product) }}">{{ $item->product->name }}</a>
                             <p class="mt-2 font-black">৳{{ number_format((float) $item->product->price, 2) }}</p>

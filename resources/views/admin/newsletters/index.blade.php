@@ -7,7 +7,7 @@
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ __('Email marketing') }}</p>
-                <h1 class="mt-1 text-3xl font-black text-slate-950">{{ __('Newsletter subscribers') }}</h1>
+                <h1 class="mt-1  font-black text-slate-950">{{ __('Newsletter subscribers') }}</h1>
                 <p class="mt-2 text-sm text-slate-500">{{ __('Subscribers collected from the website footer.') }}</p>
             </div>
             <a class="rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-bold text-white" href="{{ route('admin.newsletters.export') }}">{{ __('Export CSV') }}</a>

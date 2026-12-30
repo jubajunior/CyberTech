@@ -6,7 +6,7 @@
     <main class="mx-auto max-w-6xl space-y-6">
         <div>
             <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ __('Store content') }}</p>
-            <h1 class="mt-1 text-3xl font-black text-slate-950">{{ __('Testimonials') }}</h1>
+            <h1 class="mt-1  font-black text-slate-950">{{ __('Testimonials') }}</h1>
             <p class="mt-2 text-sm text-slate-500">{{ __('Add, edit, reorder, hide, or remove customer and partner testimonials shown on the homepage.') }}</p>
         </div>
 

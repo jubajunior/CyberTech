@@ -35,7 +35,7 @@
             : 0;
         $savings = $hasDiscount ? (float) $product->compare_at_price - (float) $product->price : 0;
     @endphp
-    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <main class="mx-auto max-w-7xl px-4 pt-8 pb-28 sm:px-6 sm:pt-12 md:pb-12 lg:px-8">
         <nav class="mb-5 text-sm text-slate-500" aria-label="{{ __('Breadcrumb') }}">
             <ol class="flex flex-wrap items-center gap-2">
                 <li><a class="transition hover:text-violet-700" href="{{ route('home') }}">{{ __('Home') }}</a></li>
@@ -65,18 +65,18 @@
                     </div>
                     @if ($product->image_url)
                         <button
-                            class="product-image-button group relative z-0 grid min-h-[300px] w-full place-items-center overflow-hidden rounded-[1.25rem] bg-white/70 p-5 sm:min-h-[420px] sm:p-10"
+                            class="product-image-button group relative z-0 grid aspect-video w-full place-items-center overflow-hidden rounded-[1.25rem] bg-white/70 p-3 sm:p-5"
                             type="button"
                             data-product-image-open
                             data-image-url="{{ $product->image_url }}"
                             data-image-alt="{{ $product->name }}"
                             aria-label="{{ __('Open product image') }}"
                         >
-                            <img class="product-detail-image max-h-[450px] w-full rounded-2xl object-contain drop-shadow-2xl transition duration-500 group-hover:scale-[1.04]" src="{{ $product->image_url }}" alt="{{ $product->name }}" fetchpriority="high">
+                            <img class="product-detail-image size-full rounded-2xl object-contain drop-shadow-2xl transition duration-500 group-hover:scale-[1.04]" src="{{ $product->image_url }}" alt="{{ $product->name }}" fetchpriority="high">
                             <span class="absolute bottom-4 end-4 rounded-full bg-slate-950/75 px-3 py-1.5 text-xs font-bold text-white opacity-0 backdrop-blur transition group-hover:opacity-100 group-focus-visible:opacity-100">{{ __('Tap to zoom') }} ⤢</span>
                         </button>
                     @else
-                        <div class="grid min-h-[300px] place-items-center rounded-[1.25rem] bg-white/70 text-slate-400 sm:min-h-[420px]">{{ __('No image') }}</div>
+                        <div class="grid aspect-video w-full place-items-center rounded-[1.25rem] bg-white/70 text-slate-400">{{ __('No image') }}</div>
                     @endif
                     <div class="absolute bottom-5 start-5 z-10 rounded-2xl border border-white/80 bg-white/85 px-4 py-2.5 shadow-lg backdrop-blur sm:bottom-7 sm:start-7">
                         <p class="text-[10px] font-black uppercase tracking-[0.16em] text-violet-600">{{ __('Availability') }}</p>
@@ -94,7 +94,7 @@
                             {{ __($product->category->name) }}
                         </a>
                     @endif
-                    <h1 class="mt-4 text-3xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">{{ $product->name }}</h1>
+                    <h1 class="mt-4 text-2xl font-black leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">{{ $product->name }}</h1>
                     @if ($product->sku)
                         <p class="mt-3 text-xs font-semibold tracking-wide text-slate-500">SKU: {{ $product->sku }}</p>
                     @endif
@@ -171,9 +171,9 @@
 
         @if ($product->image_url)
             <dialog class="product-image-dialog" data-product-image-dialog aria-label="{{ __('Product image preview') }}">
-                <div class="relative">
-                    <button class="absolute -end-3 -top-3 z-10 grid size-10 place-items-center rounded-full bg-white text-xl font-black text-slate-900 shadow-xl transition hover:rotate-90 hover:bg-rose-50 hover:text-rose-700" type="button" data-product-image-close aria-label="{{ __('Close image preview') }}">×</button>
-                    <img class="max-h-[88vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl" src="{{ $product->image_url }}" alt="{{ $product->name }}" data-product-dialog-image>
+                <div class="relative aspect-video w-[min(90vw,64rem)] overflow-hidden rounded-2xl bg-slate-950/80">
+                    <button class="absolute end-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-white text-xl font-black text-slate-900 shadow-xl transition hover:rotate-90 hover:bg-rose-50 hover:text-rose-700" type="button" data-product-image-close aria-label="{{ __('Close image preview') }}">×</button>
+                    <img class="size-full object-contain shadow-2xl" src="{{ $product->image_url }}" alt="{{ $product->name }}" data-product-dialog-image>
                 </div>
             </dialog>
         @endif
@@ -190,7 +190,7 @@
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p class="text-xs font-black uppercase tracking-[0.18em] text-amber-700">{{ __('Reviews') }}</p>
-                    <h2 class="mt-2 text-3xl font-black text-slate-950">{{ number_format((float) ($averageRating ?? 0), 1) }} <span class="text-lg text-slate-400">/ 5</span></h2>
+                    <h2 class="mt-2  font-black text-slate-950">{{ number_format((float) ($averageRating ?? 0), 1) }} <span class="text-lg text-slate-400">/ 5</span></h2>
                     <p class="mt-1 text-sm text-slate-600">{{ __(':count approved reviews', ['count' => $reviews->count()]) }}</p>
                 </div>
                 <div class="rounded-2xl bg-white/80 px-4 py-3 text-2xl tracking-[0.14em] text-amber-400 shadow-sm" aria-label="{{ number_format((float) ($averageRating ?? 0), 1) }} / 5">{{ str_repeat('★', (int) round((float) ($averageRating ?? 0))) }}{{ str_repeat('☆', 5 - (int) round((float) ($averageRating ?? 0))) }}</div>
@@ -234,14 +234,14 @@
                 <div class="flex flex-wrap items-end justify-between gap-4">
                     <div>
                         <p class="text-xs font-black uppercase tracking-[0.18em] text-cyan-700">{{ __('You may also like') }}</p>
-                        <h2 class="mt-1 text-2xl font-black text-slate-950 sm:text-3xl">{{ __('Related products') }}</h2>
+                        <h2 class="mt-1 text-2xl font-black text-slate-950 ">{{ __('Related products') }}</h2>
                     </div>
                     <a class="text-sm font-bold text-violet-700 transition hover:text-fuchsia-700" href="{{ route('products.index', $product->category ? ['category' => $product->category->slug] : []) }}">{{ __('Browse all products') }} →</a>
                 </div>
                 <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($related as $item)
                         <a class="product-card group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" href="{{ route('products.show', $item) }}">
-                            <div class="grid aspect-[4/3] place-items-center overflow-hidden bg-gradient-to-br from-violet-50 via-white to-cyan-50 p-5">
+                            <div class="grid aspect-video place-items-center overflow-hidden bg-gradient-to-br from-violet-50 via-white to-cyan-50 p-5">
                                 @if ($item->image_url)
                                     <img class="size-full object-contain transition duration-500 group-hover:scale-105" src="{{ $item->image_url }}" alt="{{ $item->name }}" loading="lazy">
                                 @else

@@ -6,7 +6,7 @@
     <main class="mx-auto max-w-6xl space-y-6">
         <div>
             <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ __('Homepage content') }}</p>
-            <h1 class="mt-1 text-3xl font-black text-slate-950">{{ __('Hero section') }}</h1>
+            <h1 class="mt-1  font-black text-slate-950">{{ __('Hero section') }}</h1>
             <p class="mt-2 text-sm text-slate-500">{{ __('Manage the homepage banner, photo, offer badge, buttons, and stats. All text can be edited in English, Bengali, and Arabic.') }}</p>
         </div>
 

@@ -6,7 +6,7 @@
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
                 <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ __('Catalog') }}</p>
-                <h1 class="mt-1 text-3xl font-black tracking-tight text-slate-950">{{ __('Products') }}</h1>
+                <h1 class="mt-1  font-black tracking-tight text-slate-950">{{ __('Products') }}</h1>
                 <p class="mt-2 text-sm text-slate-500">{{ __('Manage inventory, pricing, visibility and featured products.') }}</p>
             </div>
             <a href="#add-product" class="inline-flex items-center justify-center rounded-xl bg-violet-700 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-violet-700/15 transition hover:-translate-y-0.5 hover:bg-violet-800">
@@ -17,15 +17,15 @@
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Total products') }}</p>
-                <p class="mt-3 text-3xl font-black text-slate-950">{{ $stats['total'] }}</p>
+                <p class="mt-3  font-black text-slate-950">{{ $stats['total'] }}</p>
             </article>
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Active') }}</p>
-                <p class="mt-3 text-3xl font-black text-emerald-600">{{ $stats['active'] }}</p>
+                <p class="mt-3  font-black text-emerald-600">{{ $stats['active'] }}</p>
             </article>
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Low stock') }}</p>
-                <p class="mt-3 text-3xl font-black text-amber-600">{{ $stats['low_stock'] }}</p>
+                <p class="mt-3  font-black text-amber-600">{{ $stats['low_stock'] }}</p>
             </article>
             <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ __('Inventory value') }}</p>
@@ -103,9 +103,9 @@
                 <article class="grid gap-4 border-b border-slate-100 px-5 py-5 last:border-b-0 lg:grid-cols-[minmax(280px,1.6fr)_140px_130px_130px_170px] lg:items-center">
                     <div class="flex min-w-0 items-center gap-3">
                         @if ($product->image_url)
-                            <img class="size-16 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                            <img class="aspect-video w-24 shrink-0 rounded-xl object-cover ring-1 ring-slate-200" src="{{ $product->image_url }}" alt="{{ $product->name }}">
                         @else
-                            <div class="grid size-16 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs text-slate-400">{{ __('No image') }}</div>
+                            <div class="grid aspect-video w-24 shrink-0 place-items-center rounded-xl bg-slate-100 text-xs text-slate-400">{{ __('No image') }}</div>
                         @endif
                         <div class="min-w-0">
                             <p class="truncate font-bold text-slate-950">{{ $product->name }}</p>

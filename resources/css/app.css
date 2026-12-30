@@ -1108,6 +1108,128 @@ html[lang='bn'] body {
     }
 }
 
+.auth-grid {
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to bottom right, black, transparent 78%);
+}
+
+.auth-visual {
+    isolation: isolate;
+}
+
+.auth-kicker,
+.auth-title,
+.auth-copy,
+.auth-trust,
+.auth-footer,
+.auth-card {
+    animation: auth-enter 700ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.auth-title {
+    animation-delay: 80ms;
+}
+
+.auth-copy {
+    animation-delay: 160ms;
+}
+
+.auth-trust {
+    animation-delay: 240ms;
+}
+
+.auth-footer {
+    animation-delay: 320ms;
+}
+
+.auth-card {
+    animation-delay: 60ms;
+}
+
+.auth-orb-one {
+    animation: auth-drift-one 9s ease-in-out infinite;
+}
+
+.auth-orb-two {
+    animation: auth-drift-two 11s ease-in-out infinite;
+}
+
+.auth-panel-glow {
+    animation: auth-glow 7s ease-in-out infinite;
+}
+
+.auth-field {
+    animation: auth-field-enter 520ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.auth-field:nth-child(2) {
+    animation-delay: 80ms;
+}
+
+.auth-field:nth-child(3) {
+    animation-delay: 160ms;
+}
+
+.auth-field:nth-child(4) {
+    animation-delay: 240ms;
+}
+
+.auth-input {
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+.auth-input:focus {
+    transform: translateY(-1px);
+}
+
+.auth-submit {
+    animation: rgb-shift 5s linear infinite;
+}
+
+@keyframes auth-enter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes auth-field-enter {
+    from {
+        opacity: 0;
+        transform: translateX(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes auth-drift-one {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-26px, 20px, 0) scale(1.08); }
+}
+
+@keyframes auth-drift-two {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(34px, -18px, 0) scale(1.05); }
+}
+
+@keyframes auth-glow {
+    0%, 100% { opacity: .55; transform: scale(.96); }
+    50% { opacity: .9; transform: scale(1.08); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
@@ -1117,7 +1239,18 @@ html[lang='bn'] body {
     .hero-glow,
     .hero-ambient,
     .rgb-text,
-    .rgb-pulse {
+    .rgb-pulse,
+    .auth-kicker,
+    .auth-title,
+    .auth-copy,
+    .auth-trust,
+    .auth-footer,
+    .auth-card,
+    .auth-orb-one,
+    .auth-orb-two,
+    .auth-panel-glow,
+    .auth-field,
+    .auth-submit {
         animation: none;
     }
 

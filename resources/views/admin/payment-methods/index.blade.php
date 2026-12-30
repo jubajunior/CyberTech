@@ -6,7 +6,7 @@
     <main class="mx-auto max-w-7xl space-y-8 p-5 sm:p-8">
         <header>
             <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ __('Checkout settings') }}</p>
-            <h1 class="mt-1 text-3xl font-black text-slate-950">{{ __('Payment methods') }}</h1>
+            <h1 class="mt-1  font-black text-slate-950">{{ __('Payment methods') }}</h1>
             <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-500">{{ __('Manage checkout payment options, customer instructions, proof requirements, and display order. Deactivate methods to preserve historical order records.') }}</p>
         </header>
 

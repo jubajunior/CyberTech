@@ -91,6 +91,24 @@ class LanguageSwitchingTest extends TestCase
             ->assertSee('lang="bn" dir="ltr"', false);
     }
 
+    public function test_english_selection_stays_on_the_digital_services_page(): void
+    {
+        $this->withSession(['locale' => 'bn'])
+            ->post(route('language.update'), [
+                'locale' => 'en',
+                'return_route' => 'digital-services.index',
+                'return_url' => route('digital-services.index'),
+            ])
+            ->assertRedirect(route('digital-services.index'))
+            ->assertSessionHas('locale', 'en');
+
+        $this->get(route('digital-services.index'))
+            ->assertOk()
+            ->assertSee('lang="en" dir="ltr"', false)
+            ->assertSeeText('Digital Services')
+            ->assertDontSeeText('ডিজিটাল সার্ভিস');
+    }
+
     public function test_unsupported_locale_is_rejected_without_changing_preference(): void
     {
         $this->withSession(['locale' => 'bn'])

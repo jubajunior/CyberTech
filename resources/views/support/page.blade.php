@@ -11,20 +11,21 @@
     <x-store-navigation />
     <main @class([
         'mx-auto px-4 py-12',
-        'max-w-6xl' => request()->routeIs('faq'),
-        'max-w-4xl' => ! request()->routeIs('faq'),
+        'max-w-7xl' => request()->routeIs('faq', 'about'),
+        'max-w-4xl' => ! request()->routeIs('faq', 'about'),
     ])>
         <article @class([
             'rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10',
+            'max-w-7xl mx-auto border-0 bg-transparent p-0 shadow-none' => request()->routeIs('about'),
             'max-w-5xl mx-auto border-0 bg-transparent p-0 shadow-none' => request()->routeIs('faq'),
         ])>
-            @unless (request()->routeIs('faq'))
+            @unless (request()->routeIs('faq', 'about'))
                 <p class="text-sm font-bold uppercase tracking-[0.16em] text-violet-700">CyberTech</p>
-                <h1 class="mt-2 text-3xl font-black sm:text-4xl">@yield('page_title')</h1>
+                <h1 class="mt-2  font-black sm:text-4xl">@yield('page_title')</h1>
             @endunless
             <div @class([
                 'mt-8 leading-7 text-slate-600',
-                'space-y-6' => ! request()->routeIs('faq'),
+                'space-y-6' => ! request()->routeIs('faq', 'about'),
             ])>
                 @yield('content')
             </div>

@@ -6,7 +6,7 @@
     <main class="mx-auto max-w-6xl space-y-6">
         <div>
             <p class="text-xs font-bold uppercase tracking-[0.18em] text-violet-600">{{ __('FAQ management') }}</p>
-            <h1 class="mt-1 text-3xl font-black text-slate-950">{{ __('Frequently asked questions') }}</h1>
+            <h1 class="mt-1  font-black text-slate-950">{{ __('Frequently asked questions') }}</h1>
             <p class="mt-2 text-sm text-slate-500">{{ __('Add, update or remove questions shown on the public FAQ page.') }}</p>
         </div>
 

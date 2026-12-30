@@ -5,4 +5,6 @@
 node_modules
 public/build
 storage/logs
+storage/app
+storage/framework/testing
 vendor

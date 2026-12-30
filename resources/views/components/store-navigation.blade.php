@@ -37,10 +37,12 @@
         </div>
         <nav class="flex h-12 items-center gap-1 overflow-x-auto border-t border-slate-100 text-sm font-semibold text-slate-600" aria-label="{{ __('Primary navigation') }}">
             <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('home') }}">{{ __('হোম') }}</a>
+            <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('digital-services.index') }}">{{ __('Digital services') }}</a>
             <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('products.index') }}">{{ __('পণ্য') }}</a>
             <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('home') }}#categories">{{ __('ক্যাটাগরি') }}</a>
             <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('home') }}#featured">{{ __('ফিচার্ড') }}</a>
             <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('home') }}#offers">{{ __('ডিলস') }}</a>
+            <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('customer-stories.index') }}">{{ __('News') }}</a>
             <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('faq') }}">{{ __('FAQ') }}</a>
             <a class="rounded-lg px-3 py-2.5 whitespace-nowrap transition hover:bg-violet-50 hover:text-violet-700" href="{{ route('contact') }}">{{ __('সাপোর্ট') }}</a>
         </nav>

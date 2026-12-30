@@ -84,10 +84,12 @@ class DashboardAccessTest extends TestCase
             'admin.support.index',
             'admin.newsletters.index',
             'admin.settings.edit',
+            'admin.about.edit',
             'admin.faqs.index',
             'admin.collaborators.index',
             'admin.soft-services.index',
             'admin.testimonials.index',
+            'admin.customer-stories.index',
             'admin.home-hero.index',
             'admin.categories.index',
             'admin.products.index',
@@ -114,8 +116,10 @@ class DashboardAccessTest extends TestCase
                 'href="'.route('admin.newsletters.index').'"',
                 'href="'.route('admin.reviews.index').'"',
                 'href="'.route('admin.settings.edit').'"',
+                'href="'.route('admin.about.edit').'"',
                 'href="'.route('admin.support.index').'"',
                 'href="'.route('admin.testimonials.index').'"',
+                'href="'.route('admin.customer-stories.index').'"',
                 'href="'.route('profile.edit').'"',
             ])
             ->assertSee('data-mobile-dashboard-navigation="true"', false)

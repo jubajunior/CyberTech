@@ -15,12 +15,12 @@ class StoreProductSeeder extends Seeder
     public function run(): void
     {
         $categories = [
+            'Digital Services' => 'Digital design, social media, and advertising services.',
             'Laptops' => 'Performance laptops and ultrabooks.',
             'Smartphones' => 'Modern smartphones and accessories.',
             'Gaming' => 'Gaming consoles, mice, keyboards and setups.',
             'Audio' => 'Headphones, speakers and audio gear.',
             'Accessories' => 'Essential tech accessories.',
-            'Digital Services' => 'Digital design, social media, and advertising services.',
             'Mouse' => 'Gaming and productivity mice.',
             'Keyboard' => 'Mechanical and wireless keyboards.',
         ];

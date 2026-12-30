@@ -8,7 +8,7 @@
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-[0.16em] text-violet-700">{{ __('Analytics') }}</p>
-                    <h1 class="mt-1 text-3xl font-black">{{ __('Reports') }}</h1>
+                    <h1 class="mt-1  font-black">{{ __('Reports') }}</h1>
                 </div>
                 <form class="flex flex-wrap items-end gap-2" method="GET">
                     <label class="text-xs font-bold text-slate-500">{{ __('Start') }}<input class="mt-1 block rounded-lg border border-slate-300 px-3 py-2" name="start" type="date" value="{{ $start }}"></label>

@@ -13,7 +13,7 @@
                 <span class="size-2 rounded-full bg-cyan-300 shadow-[0_0_16px_rgba(103,232,249,.9)]"></span>
                 {{ __('CyberTech help center') }}
             </div>
-            <h1 class="mt-5 text-3xl font-black leading-tight sm:text-5xl">{{ __('How can we help?') }}</h1>
+            <h1 class="mt-5  font-black leading-tight sm:text-5xl">{{ __('How can we help?') }}</h1>
             <p class="mx-auto mt-4 max-w-xl text-sm leading-7 text-violet-100 sm:text-base">{{ __('Find quick answers about orders, payment, delivery and customer support.') }}</p>
             <div class="mt-7 flex items-center rounded-2xl border border-white/30 bg-white p-2 shadow-[0_20px_60px_-20px_rgba(15,23,42,.55)]">
                 <label class="flex min-w-0 flex-1 items-center gap-3 px-3">

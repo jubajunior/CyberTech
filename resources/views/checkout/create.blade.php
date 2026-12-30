@@ -18,7 +18,7 @@
                         <svg class="size-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.7-7 10-4.2-2.3-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
                         {{ __('Secure checkout') }}
                     </p>
-                    <h1 class="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">{{ __('Checkout') }}</h1>
+                    <h1 class="mt-4  font-black tracking-tight text-slate-950 sm:text-4xl">{{ __('Checkout') }}</h1>
                     <p class="mt-2 max-w-xl text-sm leading-6 text-slate-600">{{ __('Guest checkout') }} · {{ __('No account required. Enter your delivery details below.') }}</p>
                 </div>
 
@@ -88,6 +88,7 @@
                     </div>
                 </section>
 
+                @if ($requiresPhysicalDelivery)
                 <section class="checkout-panel checkout-panel-address rounded-3xl border border-cyan-100 bg-white p-5 shadow-sm sm:p-7" data-checkout-section="address">
                     <div class="flex items-center gap-3">
                         <span class="checkout-section-icon grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-cyan-600 to-blue-600 text-sm font-black text-white shadow-lg shadow-cyan-700/20">2</span>
@@ -134,6 +135,48 @@
                         </label>
                     </div>
                 </section>
+                @endif
+
+                @php($digitalServices = collect($cart)->pluck('service')->filter())
+                @if ($digitalServices->isNotEmpty())
+                    <section class="rounded-3xl border border-violet-100 bg-white p-5 shadow-sm sm:p-7" data-checkout-section="requirements">
+                        <div class="flex items-center gap-3">
+                            <span class="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-sm font-black text-white">2</span>
+                            <div>
+                                <h2 class="text-lg font-black">{{ __('Digital service requirements') }}</h2>
+                                <p class="text-xs text-slate-500">{{ __('Provide the information needed to complete your digital services.') }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-5 space-y-5">
+                            @foreach ($digitalServices as $service)
+                                @if ($service->requirements->isNotEmpty())
+                                    <fieldset class="rounded-2xl border border-slate-200 p-4">
+                                        <legend class="px-2 text-sm font-black text-slate-950">{{ $service->translated('title') }}</legend>
+                                        <div class="grid gap-4 sm:grid-cols-2">
+                                            @foreach ($service->requirements as $requirement)
+                                                @php($savedRequirements = session('service_requirements.'.$service->id, []))
+                                                @php($savedValue = $savedRequirements[$requirement->id] ?? null)
+                                                <label class="block text-sm font-bold text-slate-700">
+                                                    {{ $requirement->label }}
+                                                    @if ($requirement->is_required)<span class="text-rose-600">*</span>@endif
+                                                    @if ($requirement->field_type === 'file')
+                                                        <input class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3 file:me-3 file:rounded-lg file:border-0 file:bg-violet-100 file:px-3 file:py-2 file:text-xs file:font-bold file:text-violet-700" name="requirements[{{ $service->id }}][{{ $requirement->id }}]" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.odt,.ods,.odp" @required($requirement->is_required)>
+                                                        <span class="mt-1 block text-xs font-medium text-slate-500">{{ __('Images, PDF, and Office documents; maximum size 10 MB.') }}</span>
+                                                    @elseif ($requirement->field_type === 'textarea')
+                                                        <textarea class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3" name="requirements[{{ $service->id }}][{{ $requirement->id }}]" rows="4" maxlength="2000" @required($requirement->is_required)>{{ old('requirements.'.$service->id.'.'.$requirement->id, $savedValue) }}</textarea>
+                                                    @else
+                                                        <input class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-3" name="requirements[{{ $service->id }}][{{ $requirement->id }}]" type="{{ $requirement->field_type === 'phone' ? 'tel' : $requirement->field_type }}" value="{{ old('requirements.'.$service->id.'.'.$requirement->id, $savedValue) }}" maxlength="2000" @required($requirement->is_required)>
+                                                    @endif
+                                                </label>
+                                                @error('requirements.'.$service->id.'.'.$requirement->id)<p class="text-xs font-bold text-rose-600">{{ $message }}</p>@enderror
+                                            @endforeach
+                                        </div>
+                                    </fieldset>
+                                @endif
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
 
                 <fieldset class="checkout-panel checkout-panel-payment rounded-3xl border border-amber-100 bg-white p-4 shadow-sm sm:p-5" data-checkout-section="payment">
                     <legend class="sr-only">{{ __('Payment category') }}</legend>
@@ -220,17 +263,32 @@
                 </div>
                 <div class="mt-5 space-y-3">
                     @foreach ($cart as $item)
+                        @php($serviceTitle = $item['service']?->translated('title'))
                         <div class="checkout-summary-item flex items-center gap-3 rounded-2xl border border-slate-100 bg-white/80 p-3" data-checkout-summary-item>
-                            <div class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-violet-50 via-white to-cyan-50">
-                                @if ($item['product']->image_url)
+                            <div class="grid aspect-video w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-violet-50 via-white to-cyan-50">
+                                @php($serviceMedia = $item['service']?->media->first())
+                                @if ($item['product'] && $item['product']->image_url)
                                     <img class="size-full object-contain p-1" src="{{ $item['product']->image_url }}" alt="{{ $item['product']->name }}" loading="lazy">
+                                @elseif ($serviceMedia?->youtubeThumbnailUrl())
+                                    <img class="size-full object-cover" src="{{ $serviceMedia->youtubeThumbnailUrl() }}" alt="{{ $serviceTitle }}" loading="lazy">
+                                @elseif ($serviceMedia?->imageUrl())
+                                    <img class="size-full object-cover" src="{{ $serviceMedia->imageUrl() }}" alt="{{ $serviceTitle }}" loading="lazy">
+                                @elseif ($serviceMedia?->isGooglePhotosLink())
+                                    <a class="grid size-full place-items-center text-center text-[10px] font-bold text-violet-800" href="{{ $serviceMedia->media_url }}" target="_blank" rel="noopener noreferrer">{{ __('Google Photos link') }} ↗</a>
+                                @elseif ($item['service'] && $item['service']->bannerImageUrl())
+                                    <img class="size-full object-cover" src="{{ $item['service']->bannerImageUrl() }}" alt="{{ $serviceTitle }}" loading="lazy">
                                 @else
                                     <svg class="size-6 text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
                                 @endif
                             </div>
                             <div class="min-w-0 flex-1">
-                                <p class="line-clamp-2 text-sm font-bold text-slate-800">{{ $item['product']->name }}</p>
-                                <p class="mt-1 text-xs text-slate-500">{{ $item['quantity'] }} × ৳{{ number_format((float) $item['product']->price, 2) }}</p>
+                                @if ($item['product'])
+                                    <p class="line-clamp-2 text-sm font-bold text-slate-800">{{ $item['product']->name }}</p>
+                                    <p class="mt-1 text-xs text-slate-500">{{ $item['quantity'] }} × ৳{{ number_format((float) $item['product']->price, 2) }}</p>
+                                @else
+                                    <p class="line-clamp-2 text-sm font-bold text-slate-800">{{ $serviceTitle }}</p>
+                                    <p class="mt-1 text-xs text-violet-600">{{ __('Digital service') }}</p>
+                                @endif
                             </div>
                             <strong class="shrink-0 text-sm text-violet-900">৳{{ number_format($item['subtotal'], 2) }}</strong>
                         </div>
@@ -243,10 +301,12 @@
                         <span>{{ __('Discount') }}</span>
                         <strong data-coupon-discount>-৳{{ number_format($discount, 2) }}</strong>
                     </div>
-                    <div class="mt-2 flex justify-between"><span>{{ __('Shipping') }}</span><strong>৳100.00</strong></div>
-                    <div class="mt-4 flex justify-between border-t border-slate-100 pt-4 text-lg"><strong>{{ __('Total') }}</strong><strong data-coupon-total>৳{{ number_format(max(0, $subtotal - $discount) + 100, 2) }}</strong></div>
+                    @php($checkoutShipping = $requiresPhysicalDelivery ? 100 : 0)
+                    <div class="mt-2 flex justify-between"><span>{{ __('Shipping') }}</span><strong>৳{{ number_format($checkoutShipping, 2) }}</strong></div>
+                    <div class="mt-4 flex justify-between border-t border-slate-100 pt-4 text-lg"><strong>{{ __('Total') }}</strong><strong data-coupon-total>৳{{ number_format(max(0, $subtotal - $discount) + $checkoutShipping, 2) }}</strong></div>
                 </div>
 
+                @if ($requiresPhysicalDelivery)
                 <div class="checkout-address-preview mt-5 rounded-2xl border border-cyan-100 bg-gradient-to-br from-cyan-50/80 to-violet-50/80 p-4">
                     <p class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-cyan-800">
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -255,6 +315,11 @@
                     <p class="mt-2 text-sm font-semibold leading-6 text-slate-700" data-address-preview></p>
                     <p class="mt-2 text-xs leading-5 text-slate-500" data-address-preview-empty>{{ __('Your address preview will appear here.') }}</p>
                 </div>
+                @else
+                <div class="mt-5 rounded-2xl border border-violet-100 bg-violet-50/70 p-4 text-xs leading-5 text-violet-800">
+                    {{ __('No delivery address is required for a digital-only order.') }}
+                </div>
+                @endif
 
                 <div class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-violet-100 bg-violet-50/70 px-4 py-3 text-xs">
                     <span class="font-bold text-slate-500">{{ __('Payment method') }}</span>

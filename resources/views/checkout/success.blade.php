@@ -24,7 +24,7 @@
                     <span class="size-2 rounded-full bg-emerald-500"></span>
                     {{ __('Order confirmed') }}
                 </p>
-                <h1 class="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">{{ __('Order confirmed') }}</h1>
+                <h1 class="mt-4  font-black tracking-tight text-slate-950 sm:text-4xl">{{ __('Order confirmed') }}</h1>
                 <p class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">{{ __('Thank you, :name. Your order :number has been placed.', ['name' => $order->customer_name, 'number' => $order->number]) }}</p>
                 <div class="order-reference-card mx-auto mt-6 flex max-w-md flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/90 bg-white/85 p-3 text-start shadow-lg shadow-emerald-950/5 backdrop-blur sm:p-4">
                     <div class="min-w-0">
@@ -59,6 +59,20 @@
                                 <div class="min-w-0">
                                     <h3 class="line-clamp-2 text-sm font-bold text-slate-800">{{ $item->product_name }}</h3>
                                     <p class="mt-1 text-xs text-slate-500">{{ $item->quantity }} × ৳{{ number_format((float) $item->unit_price, 2) }}</p>
+                                    @if ($item->requirements->isNotEmpty())
+                                        <div class="mt-2 space-y-1">
+                                            @foreach ($item->requirements as $requirement)
+                                                <p class="text-xs text-slate-500">
+                                                    <strong>{{ $requirement->label }}:</strong>
+                                                    @if ($requirement->file_path)
+                                                        <a class="font-bold text-violet-700 underline" href="{{ route('order-requirements.download', ['order' => $order, 'requirement' => $requirement]) }}">{{ $requirement->value }}</a>
+                                                    @else
+                                                        {{ $requirement->value }}
+                                                    @endif
+                                                </p>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                             <strong class="shrink-0 text-sm font-black text-violet-950">৳{{ number_format((float) $item->subtotal, 2) }}</strong>

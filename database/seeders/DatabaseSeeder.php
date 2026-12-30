@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
             StoreProductSeeder::class,
             PaymentMethodSeeder::class,
             SoftServiceSeeder::class,
+            DemoContentSeeder::class,
+            CustomerStoryDemoSeeder::class,
         ]);
     }
 }

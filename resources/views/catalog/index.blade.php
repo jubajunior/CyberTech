@@ -58,7 +58,7 @@
             <div class="grid grid-cols-2 gap-3">
                 @forelse ($products as $product)
                     <article class="group overflow-hidden rounded-[1.6rem] border border-violet-200 bg-white shadow-[0_12px_30px_-24px_rgba(76,29,149,.55)]">
-                        <a class="relative block aspect-square overflow-hidden bg-slate-100" href="{{ route('products.show', $product) }}">
+                        <a class="relative block aspect-video overflow-hidden bg-slate-100" href="{{ route('products.show', $product) }}">
                             @if ($product->image_url)
                                 <img class="size-full object-cover transition duration-500 group-hover:scale-105" src="{{ $product->image_url }}" alt="{{ $product->name }}">
                             @else
@@ -95,7 +95,7 @@
 
     <main class="hidden md:block mx-auto max-w-7xl px-4 py-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
-            <div><p class="text-sm font-bold text-violet-700">{{ isset($activeCategory) ? __('Category') : __('Shop') }}</p><h1 class="mt-1 text-3xl font-black">{{ isset($activeCategory) ? __($activeCategory->name) : __('Products') }}</h1></div>
+            <div><p class="text-sm font-bold text-violet-700">{{ isset($activeCategory) ? __('Category') : __('Shop') }}</p><h1 class="mt-1  font-black">{{ isset($activeCategory) ? __($activeCategory->name) : __('Products') }}</h1></div>
             <form class="flex gap-2">
                 <select class="rounded-xl border border-slate-300 px-3 py-2" name="category">
                     <option value="">{{ __('All categories') }}</option>
@@ -108,7 +108,13 @@
             @forelse ($products as $product)
                 <article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white">
                     <a class="block" href="{{ route('products.show', $product) }}">
-                    @if ($product->image_url)<img class="h-52 w-full object-cover transition duration-300 group-hover:scale-105" src="{{ $product->image_url }}" alt="{{ $product->name }}">@else<div class="grid h-52 place-items-center bg-slate-100 text-slate-400">{{ __('No image') }}</div>@endif
+                    <div class="aspect-video overflow-hidden bg-slate-100">
+                        @if ($product->image_url)
+                            <img class="size-full object-cover transition duration-300 group-hover:scale-105" src="{{ $product->image_url }}" alt="{{ $product->name }}">
+                        @else
+                            <div class="grid size-full place-items-center text-slate-400">{{ __('No image') }}</div>
+                        @endif
+                    </div>
                     <div class="p-4">
                         <p class="text-xs font-bold text-violet-700">{{ __($product->category->name) }}</p>
                         <h2 class="mt-1 font-bold">{{ $product->name }}</h2>

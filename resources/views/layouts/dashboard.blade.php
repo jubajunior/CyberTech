@@ -12,15 +12,17 @@
             ['label' => __('Products'), 'icon' => '▣', 'href' => route('admin.products.index')],
             ['label' => __('রিপোর্ট'), 'icon' => '▥', 'href' => route('admin.reports.index')],
             ['label' => __('Collaborators'), 'icon' => '✧', 'href' => route('admin.collaborators.index')],
-            ['label' => __('Soft services'), 'icon' => '◇', 'href' => route('admin.soft-services.index')],
+            ['label' => __('Digital services'), 'icon' => '◇', 'href' => route('admin.soft-services.index')],
             ['label' => __('Coupons'), 'icon' => '%', 'href' => route('admin.coupons.index')],
             ['label' => __('FAQ'), 'icon' => '?', 'href' => route('admin.faqs.index')],
             ['label' => __('Homepage hero'), 'icon' => '✦', 'href' => route('admin.home-hero.index')],
             ['label' => __('Newsletter'), 'icon' => '@', 'href' => route('admin.newsletters.index')],
             ['label' => __('Reviews'), 'icon' => '★', 'href' => route('admin.reviews.index')],
             ['label' => __('Settings'), 'icon' => '⚙', 'href' => route('admin.settings.edit')],
+            ['label' => __('About page'), 'icon' => 'ⓘ', 'href' => route('admin.about.edit')],
             ['label' => __('Support'), 'icon' => '?', 'href' => route('admin.support.index')],
             ['label' => __('Testimonials'), 'icon' => '❝', 'href' => route('admin.testimonials.index')],
+            ['label' => __('News'), 'icon' => '▣', 'href' => route('admin.customer-stories.index')],
             ['label' => __('My profile'), 'icon' => '◉', 'href' => route('profile.edit')],
         ]
         : [
@@ -208,5 +210,6 @@
                 @yield('content')
             </main>
         </div>
+        @stack('scripts')
     </body>
 </html>

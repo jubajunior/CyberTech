@@ -15,22 +15,14 @@
         <div class="collaboration-glow collaboration-glow-two" aria-hidden="true"></div>
 
         <div class="relative z-10">
-            <div @class([
-                'flex items-center gap-5',
-                'flex-col text-center' => $mobile,
-                'sm:items-end sm:justify-between sm:gap-8' => ! $mobile,
-            ])>
-                <div>
-                    <div class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-100 backdrop-blur">
-                        <span class="size-1.5 animate-pulse rounded-full bg-cyan-300"></span>
-                        {{ __('Collaboration') }}
-                    </div>
+            <div class="flex justify-center text-center">
+                <div class="w-full text-center">
                     <h2 @class([
-                        'mt-4 font-black tracking-tight text-white',
+                        'font-black tracking-tight text-white',
                         'text-2xl' => $mobile,
-                        'text-3xl sm:text-4xl' => ! $mobile,
+                        ' sm:text-4xl' => ! $mobile,
                     ])>{{ __('Trusted partners & collaborators') }}</h2>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-violet-100/80">{{ __('We collaborate with innovative companies to create better experiences.') }}</p>
+                    <p class="mx-auto mt-3 max-w-2xl text-sm leading-6 text-violet-100/80">{{ __('We collaborate with innovative companies to create better experiences.') }}</p>
                 </div>
 
             </div>

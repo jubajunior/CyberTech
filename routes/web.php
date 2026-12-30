@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AboutPageController;
+use App\Http\Controllers\AdminCustomerStoryController;
 use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -9,6 +11,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CollaborationPartnerController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CustomerDashboardController;
+use App\Http\Controllers\CustomerStoryController;
 use App\Http\Controllers\FaqController;
 use App\Http\Controllers\HomeHeroActionController;
 use App\Http\Controllers\HomeHeroController;
@@ -28,6 +31,7 @@ use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\WishlistController;
 use App\Models\Category;
 use App\Models\CollaborationPartner;
+use App\Models\CustomerStory;
 use App\Models\HomeHero;
 use App\Models\HomeHeroAction;
 use App\Models\HomeHeroMetric;
@@ -37,7 +41,7 @@ use App\Models\Testimonial;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $services = SoftService::where('is_active', true)
+    $services = SoftService::with('media')->where('is_active', true)
         ->orderBy('sort_order')
         ->orderBy('id')
         ->get();
@@ -48,15 +52,17 @@ Route::get('/', function () {
         ->orderBy('sort_order');
 
     $categories = $categoriesQuery->get()
+        ->sortBy(fn (Category $category): int => $category->slug === 'digital-services' ? 0 : 1)
+        ->values()
         ->map(function (Category $category) use ($services) {
             $icons = [
                 'laptops' => 'laptop',
                 'smartphones' => 'phone',
                 'gaming' => 'gaming',
                 'audio' => 'audio',
-                'accessories' => 'keyboard',
-                'digital-services' => 'headset',
-                'mouse' => 'gaming',
+                'accessories' => 'accessory',
+                'digital-services' => 'digital-service',
+                'mouse' => 'mouse',
                 'keyboard' => 'keyboard',
             ];
 
@@ -117,8 +123,12 @@ Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsle
 Route::get('/products', [ProductController::class, 'catalog'])->name('products.index');
 Route::get('/products/suggestions', [ProductController::class, 'suggestions'])->name('products.suggestions');
 Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/customer-stories', [CustomerStoryController::class, 'index'])->name('customer-stories.index');
+Route::get('/customer-stories/{customerStory:slug}', [CustomerStoryController::class, 'show'])->name('customer-stories.show');
 Route::get('/categories/{category:slug}', [CategoryController::class, 'show'])->name('categories.show');
-Route::view('/about', 'support.about')->name('about');
+Route::get('/digital-services', [SoftServiceController::class, 'catalog'])->name('digital-services.index');
+Route::get('/digital-services/{softService:slug}', [SoftServiceController::class, 'show'])->name('digital-services.show');
+Route::get('/about', [AboutPageController::class, 'show'])->name('about');
 Route::get('/faq', [FaqController::class, 'publicIndex'])->name('faq');
 Route::get('/contact', [SupportRequestController::class, 'contact'])->name('contact');
 Route::post('/contact', [SupportRequestController::class, 'store'])->name('contact.submit');
@@ -129,20 +139,25 @@ Route::view('/shipping-policy', 'support.shipping')->name('shipping-policy');
 Route::get('/robots.txt', fn () => response("User-agent: *\nAllow: /\nSitemap: ".route('sitemap'), 200, ['Content-Type' => 'text/plain']));
 Route::get('/sitemap.xml', function () {
     $products = Product::where('is_active', true)->orderBy('updated_at')->get();
+    $customerStories = CustomerStory::where('is_active', true)->orderBy('updated_at')->get();
 
-    return response()->view('seo.sitemap', ['products' => $products])
+    return response()->view('seo.sitemap', ['products' => $products, 'customerStories' => $customerStories])
         ->header('Content-Type', 'application/xml');
 })->name('sitemap');
 Route::post('/cart/{product:slug}', [CartController::class, 'store'])->name('cart.store');
+Route::post('/digital-services/{softService:slug}/cart', [CartController::class, 'storeService'])->name('digital-services.cart.store');
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::put('/cart/{product:slug}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/{product:slug}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::delete('/digital-services/{softService:slug}/cart', [CartController::class, 'destroyService'])->name('digital-services.cart.destroy');
 Route::post('/coupon/apply', [CouponController::class, 'apply'])->name('coupon.apply');
 Route::delete('/coupon/remove', [CouponController::class, 'remove'])->name('coupon.remove');
 Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::post('/buy-now/{product:slug}', [CheckoutController::class, 'buyNow'])->name('checkout.buy-now');
 Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::get('/orders/{order}/requirements/{requirement}/download', [CheckoutController::class, 'downloadRequirement'])
+    ->name('order-requirements.download');
 Route::get('/payment-methods/{paymentMethod}/qr-image', [PaymentMethodManagementController::class, 'qrImage'])
     ->name('payment-methods.qr-image');
 
@@ -217,6 +232,8 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::get('/super-admin/newsletters/export', [NewsletterController::class, 'export'])->name('admin.newsletters.export');
     Route::get('/super-admin/settings', [SiteSettingController::class, 'edit'])->name('admin.settings.edit');
     Route::put('/super-admin/settings', [SiteSettingController::class, 'update'])->name('admin.settings.update');
+    Route::get('/super-admin/about-page', [AboutPageController::class, 'edit'])->name('admin.about.edit');
+    Route::put('/super-admin/about-page', [AboutPageController::class, 'update'])->name('admin.about.update');
     Route::get('/super-admin/faqs', [FaqController::class, 'index'])->name('admin.faqs.index');
     Route::post('/super-admin/faqs', [FaqController::class, 'store'])->name('admin.faqs.store');
     Route::put('/super-admin/faqs/{faq}', [FaqController::class, 'update'])->name('admin.faqs.update');
@@ -226,6 +243,7 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::put('/super-admin/collaborators/{collaborator}', [CollaborationPartnerController::class, 'update'])->name('admin.collaborators.update');
     Route::delete('/super-admin/collaborators/{collaborator}', [CollaborationPartnerController::class, 'destroy'])->name('admin.collaborators.destroy');
     Route::get('/super-admin/soft-services', [SoftServiceController::class, 'index'])->name('admin.soft-services.index');
+    Route::get('/super-admin/soft-services/{softService}', [SoftServiceController::class, 'edit'])->name('admin.soft-services.edit');
     Route::post('/super-admin/soft-services', [SoftServiceController::class, 'store'])->name('admin.soft-services.store');
     Route::put('/super-admin/soft-services/{softService}', [SoftServiceController::class, 'update'])->name('admin.soft-services.update');
     Route::delete('/super-admin/soft-services/{softService}', [SoftServiceController::class, 'destroy'])->name('admin.soft-services.destroy');
@@ -233,6 +251,10 @@ Route::middleware(['auth', 'role:super_admin'])->group(function () {
     Route::post('/super-admin/testimonials', [TestimonialController::class, 'store'])->name('admin.testimonials.store');
     Route::put('/super-admin/testimonials/{testimonial}', [TestimonialController::class, 'update'])->name('admin.testimonials.update');
     Route::delete('/super-admin/testimonials/{testimonial}', [TestimonialController::class, 'destroy'])->name('admin.testimonials.destroy');
+    Route::get('/super-admin/customer-stories', [AdminCustomerStoryController::class, 'index'])->name('admin.customer-stories.index');
+    Route::post('/super-admin/customer-stories', [AdminCustomerStoryController::class, 'store'])->name('admin.customer-stories.store');
+    Route::put('/super-admin/customer-stories/{customerStory:slug}', [AdminCustomerStoryController::class, 'update'])->name('admin.customer-stories.update');
+    Route::delete('/super-admin/customer-stories/{customerStory:slug}', [AdminCustomerStoryController::class, 'destroy'])->name('admin.customer-stories.destroy');
     Route::get('/super-admin/home-hero', [HomeHeroController::class, 'index'])->name('admin.home-hero.index');
     Route::put('/super-admin/home-hero', [HomeHeroController::class, 'update'])->name('admin.home-hero.update');
     Route::post('/super-admin/home-hero/actions', [HomeHeroActionController::class, 'store'])->name('admin.home-hero.actions.store');

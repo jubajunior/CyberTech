@@ -40,7 +40,7 @@ class OrderManagementController extends Controller
     {
         $filters = $this->validatedFilters($request);
         $orders = $this->adminOrdersQuery($filters)
-            ->with(['items', 'allItems', 'paymentMethod'])
+            ->with(['items.requirements', 'allItems.requirements', 'paymentMethod'])
             ->withCount('paymentProof')
             ->latest()
             ->paginate(20)
@@ -227,15 +227,17 @@ class OrderManagementController extends Controller
                 'Total',
                 'Item ID',
                 'Product ID',
+                'Digital service ID',
                 'Item name snapshot',
                 'Unit price',
                 'Quantity',
                 'Item subtotal',
+                'Requirements',
                 'Item removed at',
             ], ',', '"', '');
 
             $this->adminOrdersQuery($filters)
-                ->with('allItems')
+                ->with('allItems.requirements')
                 ->orderBy('id')
                 ->chunkById(500, function (EloquentCollection $orders) use ($output): void {
                     foreach ($orders as $order) {
@@ -270,10 +272,12 @@ class OrderManagementController extends Controller
                                 $order->total,
                                 $item?->id,
                                 $item?->product_id,
+                                $item?->soft_service_id,
                                 $item?->product_name,
                                 $item?->unit_price,
                                 $item?->quantity,
                                 $item?->subtotal,
+                                $item ? json_encode($item->requirements->mapWithKeys(fn ($requirement) => [$requirement->label => $requirement->value])->all(), JSON_UNESCAPED_UNICODE) : null,
                                 $item?->removed_at?->toIso8601String(),
                             ];
 
@@ -348,7 +352,7 @@ class OrderManagementController extends Controller
     public function customerIndex(): View
     {
         return view('orders.index', [
-            'orders' => Order::with(['items', 'paymentMethod'])
+            'orders' => Order::with(['items.requirements', 'paymentMethod'])
                 ->where('user_id', auth()->id())
                 ->latest()
                 ->paginate(10),
@@ -359,7 +363,7 @@ class OrderManagementController extends Controller
     {
         abort_unless(auth()->id() === $order->user_id, 403);
 
-        return view('orders.track', ['order' => $order->load(['items', 'paymentMethod'])]);
+        return view('orders.track', ['order' => $order->load(['items.requirements', 'paymentMethod'])]);
     }
 
     /**

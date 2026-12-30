@@ -98,9 +98,18 @@
                                         <span class="grid size-8 place-items-center rounded-lg bg-violet-50 text-violet-700">⌂</span>
                                         {{ __('Home') }}
                                     </a>
+                                                                        <a data-mobile-store-menu-link class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-violet-600" href="{{ route('digital-services.index') }}">
+                                        <span class="grid size-8 place-items-center rounded-lg bg-violet-50 text-violet-700">◇</span>
+                                        {{ __('Digital services') }}
+                                    </a>
                                     <a data-mobile-store-menu-link class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-violet-600" href="{{ route('products.index') }}">
                                         <span class="grid size-8 place-items-center rounded-lg bg-violet-50 text-violet-700">▦</span>
                                         {{ __('Products') }}
+                                    </a>
+
+                                    <a data-mobile-store-menu-link class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-violet-600" href="{{ route('customer-stories.index') }}">
+                                        <span class="grid size-8 place-items-center rounded-lg bg-violet-50 text-violet-700">▣</span>
+                                        {{ __('News') }}
                                     </a>
                                     <a data-mobile-store-menu-link class="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 transition hover:bg-violet-50 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-violet-600" href="{{ route('cart.index') }}">
                                         <span class="grid size-8 place-items-center rounded-lg bg-violet-50 text-violet-700">▱</span>

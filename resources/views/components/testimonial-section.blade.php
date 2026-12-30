@@ -16,18 +16,14 @@
         <div class="testimonial-orb testimonial-orb-two" aria-hidden="true"></div>
 
         <div class="relative z-10">
-            <div @class([
-                'flex items-center gap-5',
-                'flex-col text-center' => $mobile,
-                'sm:items-end sm:justify-between sm:gap-8' => ! $mobile,
-            ])>
-                <div>
+            <div class="flex justify-center text-center">
+                <div class="w-full text-center">
                     <h2 @class([
-                        'mt-2 font-black tracking-tight text-slate-950',
+                        'font-black tracking-tight text-slate-950',
                         'text-2xl' => $mobile,
-                        'text-3xl sm:text-4xl' => ! $mobile,
+                        ' sm:text-4xl' => ! $mobile,
                     ])>{{ __('What our partners say') }}</h2>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-500">{{ __('Trusted leaders share their experience working with CyberTech.') }}</p>
+                    <p class="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500">{{ __('Trusted leaders share their experience working with CyberTech.') }}</p>
                 </div>
 
             </div>
